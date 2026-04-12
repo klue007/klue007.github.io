@@ -59,14 +59,14 @@
             </div>
 
             <div class="mb-6 p-4 bg-black/40 rounded-xl border border-white/5">
-                <label class="text-slate-400 font-bold mb-2 block text-xs uppercase tracking-widest">宇宙坐标 (Seed)</label>
+                <label class="text-slate-400 font-bold mb-2 block text-xs uppercase tracking-widest">坐标 (Seed)</label>
                 <div class="flex gap-2">
                     <input type="text" id="seedInput" placeholder="输入坐标代码 (如 S10-D3-P1-R123)" class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500 font-mono transition-colors">
                     <button onclick="loadSeedFromInput()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-lg text-xs transition-all active:scale-95 shadow-md whitespace-nowrap">跃迁</button>
                 </div>
             </div>
 
-            <button onclick="applySettings()" class="w-full bg-slate-200 hover:bg-white text-slate-900 font-black py-4 rounded-xl shadow-lg active:scale-95 transition-all text-sm uppercase tracking-widest">重启随机地图</button>
+            <button onclick="applySettings()" class="w-full bg-slate-200 hover:bg-white text-slate-900 font-black py-4 rounded-xl shadow-lg active:scale-95 transition-all text-sm uppercase tracking-widest">重启随机地图 (Apply)</button>
             <button onclick="closeSettings()" class="w-full mt-2 text-slate-500 text-xs font-bold py-3 uppercase tracking-widest hover:text-slate-300 transition-colors">Cancel</button>
         </div>
     </div>
@@ -404,8 +404,11 @@
                 let protectedWalls = Array.from({ length: size }, () => Array(size).fill(false));
                 let tempSolution = []; let tempPortals = null; let isSplit = false;
                 
-                if (CONFIG.ALLOW_PORTALS && CONFIG.TARGET_PERCENTILE >= 0.8 && randomFloat() < 0.7) {
-                    isSplit = randomFloat() < 0.45;
+                // 【核心修复】：如果开启了传送门开关，100%强制在生成环节尝试放置传送门
+                if (CONFIG.ALLOW_PORTALS) {
+                    // 物理分割仅在精英及以上难度出现
+                    isSplit = (CONFIG.TARGET_PERCENTILE >= 0.8) && (randomFloat() < 0.45);
+                    
                     if (isSplit) {
                         let isV = randomFloat() < 0.5; let sLine = Math.floor(size/2) + (randomFloat()<0.5?-1:1);
                         if (isV) { for(let i=0; i<size; i++) protectedWalls[i][sLine]=true; tempPortals = { A: {x:Math.floor(randomFloat()*sLine), y:Math.floor(randomFloat()*size), color: '#f97316'}, B: {x:sLine+1+Math.floor(randomFloat()*(size-sLine-1)), y:Math.floor(randomFloat()*size), color: '#0ea5e9'} }; }
@@ -441,11 +444,13 @@
                 if (tempGrid.flat().filter(v => v === 0).length < size * size * 0.3) continue;
                 
                 let score = calculateBalancedDifficulty(tempGrid, steps, intersections, tempPortals!==null, isSplit, CONFIG.TARGET_PERCENTILE);
+                
+                // 仅限开启传送门模式且极高难度时，才要求强制多次折跃
                 if (tempPortals && val.teleports < 2 && CONFIG.TARGET_PERCENTILE >= 1.0) score -= 100000;
+                
                 generatedMaps.push({ grid:tempGrid, sx, sy, score:score, solution:tempSolution, portals:tempPortals, isSplit });
             }
             
-            // 确保必定能生成图，极端概率下的安全备用
             if(generatedMaps.length === 0) {
                 gameSeedCode++; generateLevel(); return; 
             }
