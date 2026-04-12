@@ -2,67 +2,567 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Cuberunner Maps</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-    <!-- 导航栏 -->
-    <nav class="navbar">
-        <div class="container">
-            <a href="#" class="logo">Cuberunner Maps</a>
-            <ul class="nav-links">
-                <li><a href="#new">最新地图</a></li>
-                <li><a href="#maps">地图列表</a></li>
-                <li><a href="#about">关于我们</a></li>
-            </ul>
-        </div>
-    </nav>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>方格填充 - 终极积分平衡版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { touch-action: none; overflow-x: hidden; transition: background-color 0.5s ease; }
+        canvas { border-radius: 12px; box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8); transition: all 0.5s ease; width: 100%; height: 100%; }
+        
+        @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .animate-pop { animation: popIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .danger-pulse { animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        
+        input[type=range] { accent-color: currentColor; outline: none; }
+        .progress-transition { transition: width 0.3s ease-out, background-color 0.3s ease; }
 
-    <!-- 最新地图展示 -->
-    <section id="new" class="hero">
-        <div class="container">
-            <h1>最新发布：死亡跑酷</h1>
-            <div class="map-preview">
-                <img src="assets/images/map1-preview.jpg" alt="请输入文本">
-                <div class="map-info">
-                    <p>请输入文本</p>
-                    <a href="maps/map1.html" class="btn">查看详情</a>
+        .dpad-btn { transition: all 0.1s; -webkit-tap-highlight-color: transparent; }
+        .dpad-btn:active { transform: scale(0.9); filter: brightness(1.4); }
+
+        /* 积分浮动动效 */
+        @keyframes floatUpFade {
+            0% { transform: translateY(0px) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+        }
+        .floating-score {
+            position: absolute;
+            animation: floatUpFade 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            font-weight: 900;
+            pointer-events: none;
+            z-index: 100;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body id="appBody" class="bg-slate-900 text-white flex items-center justify-center min-h-screen p-3 md:p-8">
+
+    <!-- 设置面板 -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-[300] flex items-center justify-center p-4">
+        <div class="animate-pop bg-slate-800 p-6 rounded-2xl border border-slate-600 w-full max-w-[400px] shadow-2xl">
+            <h2 class="text-2xl font-bold text-orange-400 mb-6 border-b border-slate-700 pb-2 text-center uppercase tracking-widest text-shadow">Settings</h2>
+            <div class="mb-6">
+                <div class="flex justify-between mb-2">
+                    <label class="text-slate-300 font-medium text-sm">网格尺寸 (8 - 18)</label>
+                    <span id="sizeLabel" class="text-orange-400 font-bold">10 x 10</span>
+                </div>
+                <input type="range" id="sizeSlider" min="8" max="18" value="10" class="w-full text-orange-500 cursor-pointer">
+            </div>
+            <div class="mb-6 bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                <label class="flex items-center justify-between cursor-pointer">
+                    <div class="text-slate-300 font-bold text-sm">空间传送门 (Portals)</div>
+                    <input type="checkbox" id="portalToggle" class="w-5 h-5 accent-orange-500 rounded" checked>
+                </label>
+            </div>
+            <div class="mb-8">
+                <label class="text-slate-300 font-medium mb-3 block text-sm">难度等级</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button class="diff-btn bg-emerald-600/20 text-emerald-400 border border-emerald-600 rounded-lg py-2 font-bold transition-all text-xs" data-diff="0.5">普通</button>
+                    <button class="diff-btn bg-cyan-600/20 text-cyan-400 border border-cyan-600 rounded-lg py-2 font-bold transition-all text-xs" data-diff="0.8">精英</button>
+                    <button class="diff-btn bg-orange-600 text-white border border-orange-500 rounded-lg py-2 font-bold transition-all text-xs" data-diff="1.0">宗师</button>
                 </div>
             </div>
+            <button onclick="applySettings()" class="w-full bg-slate-200 hover:bg-white text-slate-900 font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-all">确认并重新生成</button>
+            <button onclick="closeSettings()" class="w-full mt-2 text-slate-500 text-xs font-bold py-2">取消</button>
         </div>
-    </section>
+    </div>
 
-    <!-- 地图列表 -->
-    <section id="maps" class="map-list">
-        <div class="container">
-            <h2>所有地图项目</h2>
-            <div class="grid">
-                <!-- 地图项目1 -->
-                <div class="map-card">
-                    <img src="assets/images/map1-thumb.jpg" alt="请输入文本">
-                    <h3>请输入文本</h3>
-                    <p>版本：1.20+ | 作者：请输入文本</p>
-                    <div class="actions">
-                        <a href="maps/map1.html" class="btn">详情</a>
-                        <a href="assets/downloads/map1.zip" class="btn download-btn" download>下载</a>
-                    </div>
+    <!-- 成功悬浮层 -->
+    <div id="winOverlay" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[250] flex items-center justify-center p-4">
+        <div class="animate-pop bg-slate-800 p-8 rounded-3xl border-2 border-emerald-500 text-center shadow-2xl w-full max-w-sm">
+            <div class="text-6xl mb-4">👑</div>
+            <h2 class="text-2xl font-black text-emerald-400 mb-2 tracking-widest uppercase text-shadow">Clear!</h2>
+            <p class="text-slate-400 mb-2">积分奖励: <span id="winScore" class="text-yellow-400 font-black text-2xl"></span></p>
+            <button onclick="handleNextLevel()" class="w-full bg-emerald-600 text-white font-black py-4 rounded-2xl mt-4 shadow-lg active:scale-95 transition-all">下一关 (Next Warp)</button>
+        </div>
+    </div>
+
+    <!-- 失败悬浮层 -->
+    <div id="failOverlay" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[250] flex items-center justify-center p-4">
+        <div class="animate-pop bg-slate-800 p-8 rounded-3xl border-2 border-red-500 text-center shadow-2xl w-full max-w-sm">
+            <div class="text-5xl mb-4">⚠️</div>
+            <h2 class="text-xl font-black text-red-400 mb-2 uppercase">能量枯竭</h2>
+            <div class="grid grid-cols-1 gap-3 mt-4">
+                <button onclick="handleFailUndo()" class="bg-blue-600 text-white font-bold py-4 rounded-xl active:scale-95">↩️ 撤销以重整旗鼓 (-3%)</button>
+                <button onclick="handleFailReset()" class="bg-slate-600 text-white font-bold py-4 rounded-xl active:scale-95">🔄 重置关卡 (-8%)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主布局响应式容器 -->
+    <div class="w-full max-w-[1200px] flex flex-col md:flex-row gap-6 md:gap-12 items-center md:items-start justify-center">
+        
+        <!-- 左侧：渲染主区 -->
+        <div class="w-full max-w-[500px] flex-shrink-0 flex flex-col gap-4">
+            <div class="flex justify-between items-end px-1">
+                <div class="flex flex-col">
+                    <h1 class="text-2xl md:text-3xl font-black text-orange-400 flex items-center gap-2" id="mainTitle">
+                        PATH FILLER
+                        <button onclick="openSettings()" class="bg-white/10 p-1.5 rounded-lg text-white hover:bg-white/20 transition-all">⚙️</button>
+                    </h1>
+                    <p id="mapInfoLabel" class="text-slate-500 text-[9px] md:text-xs font-black tracking-widest mt-1 opacity-80 uppercase">Loading Space Data...</p>
                 </div>
                 
-                <!-- 地图项目2 -->
-                <div class="map-card">
-                    <img src="assets/images/map2-thumb.jpg" alt="请输入文本">
-                    <h3>请输入文本</h3>
-                    <p>版本：请输入文本| 作者：请输入文本</p>
-                    <div class="actions">
-                        <a href="maps/map2.html" class="btn">详情</a>
-                        <a href="assets/downloads/map2.zip" class="btn download-btn" download>下载</a>
+                <div class="flex gap-4 md:gap-8 items-end">
+                    <div class="relative flex flex-col items-end">
+                        <span class="text-[9px] text-yellow-500 font-black tracking-tighter">TOTAL SCORE</span>
+                        <div id="total-score" class="text-2xl md:text-4xl font-mono font-black text-yellow-400 drop-shadow-[0_0_12px_rgba(250,204,21,0.5)]">0</div>
+                        <div id="score-anchor" class="absolute -top-6 right-0"></div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-[9px] text-slate-500 font-black">VALUE (D)</span>
+                        <div id="difficulty-score" class="text-lg md:text-2xl font-mono font-bold text-slate-400">0</div>
                     </div>
                 </div>
-                <!-- And More... -->
+            </div>
+
+            <div class="relative w-full aspect-square bg-black/50 rounded-[2rem] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.6)] border border-white/5">
+                <canvas id="gameCanvas" class="z-10"></canvas>
             </div>
         </div>
-    </section>
 
-    <script src="js/script.js"></script>
+        <!-- 右侧/底部：控制中心 -->
+        <div class="w-full flex-1 flex flex-col gap-6 md:pt-12">
+            
+            <!-- 信息面板 -->
+            <div class="bg-black/40 rounded-3xl p-4 border border-white/5 backdrop-blur-md shadow-2xl">
+                <div class="flex justify-between text-[10px] font-black mb-2 uppercase text-slate-400 tracking-tighter">
+                    <span>Power Efficiency</span>
+                    <span id="stepCounterText" class="text-emerald-400 font-mono">0 / 0</span>
+                </div>
+                <div class="w-full bg-slate-900 rounded-full h-3 md:h-4 p-1 overflow-hidden ring-1 ring-white/10">
+                    <div id="stepProgressBar" class="bg-emerald-500 h-full rounded-full progress-transition shadow-[0_0_10px_rgba(16,185,129,0.5)]" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-row md:flex-col gap-4 items-center justify-between w-full h-full">
+                
+                <!-- 【辅助操作区】 -->
+                <div class="relative w-[45%] md:w-full min-h-[170px]">
+                    <div id="standardButtons" class="grid grid-cols-2 gap-2 h-full transition-opacity duration-300">
+                        <button id="undoBtn" class="bg-slate-800/90 hover:bg-slate-700 py-4 rounded-2xl font-black text-[10px] md:text-xs uppercase border border-white/5 flex flex-col items-center gap-1 shadow-lg active:scale-90 transition-all">
+                            <span class="text-xl">↩️</span>撤销 (-3%)
+                        </button>
+                        <button id="resetBtn" class="bg-slate-800/90 hover:bg-slate-700 py-4 rounded-2xl font-black text-[10px] md:text-xs uppercase border border-white/5 flex flex-col items-center gap-1 shadow-lg active:scale-90 transition-all">
+                            <span class="text-xl">🔄</span>重置 (-8%)
+                        </button>
+                        <button onclick="showSolution()" class="col-span-2 bg-orange-600/10 hover:bg-orange-600/20 border-2 border-orange-500/40 py-4 rounded-2xl font-black text-orange-400 text-xs md:text-sm shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-all">
+                            <span>💡</span>上帝视角 (收益减半)
+                        </button>
+                        <button onclick="initGame()" class="col-span-2 py-2 text-slate-600 text-[10px] font-black uppercase tracking-widest hover:text-slate-400 transition-colors">Skip Space</button>
+                    </div>
+
+                    <!-- 答案播放器面板 -->
+                    <div id="demoControls" class="hidden absolute inset-0 bg-slate-800/95 border-2 border-orange-500/60 rounded-3xl p-3 flex-col justify-between shadow-2xl animate-pop">
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="text-orange-400 font-black text-[9px] uppercase tracking-widest">Simulation Model</h3>
+                            <span id="demoStepLabel" class="bg-black/60 px-2 py-0.5 rounded font-mono text-[10px] text-orange-400 font-bold tracking-tighter">0 / 0</span>
+                        </div>
+                        <div class="flex items-center gap-3 py-1">
+                            <button id="demoPlayBtn" class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center text-lg active:scale-90 transition-all">⏸️</button>
+                            <input type="range" id="demoScrubber" class="flex-1 h-1.5 bg-slate-900 rounded-lg appearance-none cursor-pointer border border-white/5">
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="demoSpeedBtn" class="flex-1 h-8 rounded-lg bg-black/50 text-[10px] font-black border border-white/10 text-white">1.0x</button>
+                            <button onclick="exitDemo()" class="flex-[2] bg-red-600/90 text-white font-black py-1.5 rounded-lg text-[10px] uppercase border border-red-400/50 transition-all active:scale-95">Stop</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 【核心方向控制盘】 -->
+                <div id="dpadWrapper" class="w-[50%] md:w-full flex justify-center md:justify-center select-none">
+                    <div class="grid grid-cols-3 gap-2 p-3 bg-white/5 rounded-[45px] border border-white/5 shadow-inner scale-110 md:scale-125">
+                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
+                        <button onclick="handleDpad(0, -1)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m18 15-6-6-6 6"/></svg>
+                        </button>
+                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
+                        
+                        <button onclick="handleDpad(-1, 0)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <div class="flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></div></div>
+                        <button onclick="handleDpad(1, 0)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                        
+                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
+                        <button onclick="handleDpad(0, 1)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ================= 核心全局定义 ================= */
+        
+        let totalScore = parseInt(localStorage.getItem('pathFiller_Score_FinalV2')) || 0;
+        let usedSolution = false; 
+
+        function modifyScore(amt) {
+            if (amt === 0) return;
+            totalScore += amt; if (totalScore < 0) totalScore = 0;
+            localStorage.setItem('pathFiller_Score_FinalV2', totalScore);
+            const scoreDisplay = document.getElementById('total-score');
+            if (scoreDisplay) scoreDisplay.innerText = totalScore;
+            
+            const anchor = document.getElementById('score-anchor');
+            if (!anchor) return;
+            const floater = document.createElement('div');
+            floater.className = `floating-score ${amt > 0 ? 'text-emerald-400' : 'text-red-500'}`;
+            floater.innerText = (amt > 0 ? '+' : '') + amt;
+            
+            const offsetX = (Math.random() - 0.5) * 20;
+            floater.style.left = offsetX + 'px';
+            
+            anchor.appendChild(floater);
+            setTimeout(() => floater.remove(), 1000);
+        }
+
+        function updateStepsUI() {
+            const counter = document.getElementById('stepCounterText');
+            const progress = document.getElementById('stepProgressBar');
+            if (!counter || !progress) return;
+            
+            counter.innerText = `${currentSteps} / ${maxSteps}`;
+            let ratio = (currentSteps / maxSteps) * 100;
+            progress.style.width = `${Math.min(100, ratio)}%`;
+            
+            counter.className = (maxSteps - currentSteps <= 2) ? 'text-red-400 font-mono danger-pulse' : 'text-emerald-400 font-mono';
+            progress.className = (maxSteps - currentSteps <= 2) ? 'bg-red-500 h-full rounded-full progress-transition' : 'bg-emerald-500 h-full rounded-full progress-transition';
+        }
+
+        function snapVisuals() {
+            vBall.x = ball.x; vBall.y = ball.y;
+            vBall.sx = 1; vBall.sy = 1; vBall.vsx = 0; vBall.vsy = 0;
+            trails = [];
+        }
+
+        /* ================= 游戏配置 ================= */
+
+        const THEMES = {
+            normal: { BODY_BG: 'bg-[#04120b]', BG: '#081a12', WALL: '#2d3e2a', FILLED: '#10b981', BALL: '#fde047', TITLE: 'text-emerald-400' },
+            elite: { BODY_BG: 'bg-[#05050a]', BG: '#0a0a14', WALL: '#32324d', FILLED: '#d946ef', BALL: '#22d3ee', TITLE: 'text-cyan-400' },
+            master: { BODY_BG: 'bg-[#0c0c0c]', BG: '#121212', WALL: '#4a4a4a', FILLED: '#f97316', BALL: '#a3e635', TITLE: 'text-orange-400' }
+        };
+
+        const CONFIG = { GRID_SIZE: 10, TARGET_PERCENTILE: 1.0, ALLOW_PORTALS: true, COLORS: { ...THEMES.master } };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const diffDisplay = document.getElementById('difficulty-score');
+        const winOverlay = document.getElementById('winOverlay');
+        const failOverlay = document.getElementById('failOverlay');
+        const demoControls = document.getElementById('demoControls');
+        const standardButtons = document.getElementById('standardButtons');
+        const settingsModal = document.getElementById('settingsModal');
+
+        let grid = []; let ball = { x: 0, y: 0 }; let startPos = { x: 0, y: 0 };
+        let isMoving = false; let gameActive = true; let history = [];
+        let currentMapScore = 0; let maxSteps = 0; let currentSteps = 0; let currentSolution = [];
+        let currentPortals = null; 
+
+        let vBall = { x: 0, y: 0, sx: 1, sy: 1, vsx: 0, vsy: 0 }; let trails = []; let renderLoopId = null;
+        let demoSavedState = null; let demoFrames = []; let demoCurrentFrame = 0;
+        let demoIsPlaying = false; let demoSpeedMultiplier = 1.0; let isDemonstrating = false;
+
+        /* ================= 设置与 UI 控制 ================= */
+        function openSettings() { settingsModal.classList.remove('hidden'); }
+        function closeSettings() { settingsModal.classList.add('hidden'); }
+        function applySettings() {
+            CONFIG.GRID_SIZE = parseInt(document.getElementById('sizeSlider').value);
+            CONFIG.ALLOW_PORTALS = document.getElementById('portalToggle').checked;
+            closeSettings();
+            initGame();
+        }
+
+        document.getElementById('sizeSlider').addEventListener('input', (e) => { 
+            document.getElementById('sizeLabel').innerText = `${e.target.value} x ${e.target.value}`; 
+        });
+
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetBtn = e.currentTarget;
+                document.querySelectorAll('.diff-btn').forEach(b => { 
+                    b.classList.remove('text-white', 'shadow-[0_0_15px_rgba(255,255,255,0.2)]', 'bg-emerald-600', 'bg-cyan-600', 'bg-orange-600'); 
+                    b.classList.add('bg-opacity-20'); 
+                });
+                targetBtn.classList.remove('bg-opacity-20'); 
+                targetBtn.classList.add('text-white', 'shadow-[0_0_15px_rgba(255,255,255,0.2)]');
+                
+                if(targetBtn.dataset.diff === "0.5") targetBtn.classList.add('bg-emerald-600');
+                if(targetBtn.dataset.diff === "0.8") targetBtn.classList.add('bg-cyan-600');
+                if(targetBtn.dataset.diff === "1.0") targetBtn.classList.add('bg-orange-600');
+
+                CONFIG.TARGET_PERCENTILE = parseFloat(targetBtn.dataset.diff);
+            });
+        });
+
+        function calculateBalancedDifficulty(tempGrid, steps, intersections, hasPortal, isSplit, percentile) {
+            const emptyCount = tempGrid.flat().filter(v => v === 0 || v === 2).length;
+            const areaBase = emptyCount * 10; 
+            const logicScore = steps * 20 + intersections * 30 + (hasPortal ? 300 : 0) + (isSplit ? 400 : 0);
+            let diffMultiplier = 1;
+            if (percentile === 0.8) diffMultiplier = 1.8;
+            if (percentile === 1.0) diffMultiplier = 3.0;
+            return Math.floor(areaBase + logicScore * diffMultiplier);
+        }
+
+        function getSlideCandidates(cx, cy, dx, dy, tempGrid, protectedWalls, portals, size) {
+            let candidates = []; let simX = cx, simY = cy; let newCells = 0; let path = []; let loopP = 0;
+            while (true) {
+                loopP++; if (loopP > 100) break;
+                let tx = simX + dx, ty = simY + dy;
+                if (tx < 0 || tx >= size || ty < 0 || ty >= size || (protectedWalls[ty]?.[tx] && !(portals && ((tx===portals.A.x && ty===portals.A.y) || (tx===portals.B.x && ty===portals.B.y))))) break;
+                let isP = false, outX = tx, outY = ty;
+                if (portals) {
+                    if (tx === portals.A.x && ty === portals.A.y) { outX = portals.B.x; outY = portals.B.y; isP = true; }
+                    else if (tx === portals.B.x && ty === portals.B.y) { outX = portals.A.x; outY = portals.A.y; isP = true; }
+                }
+                if (isP) { path.push({x:tx, y:ty}); simX = outX; simY = outY; path.push({x:simX, y:simY}); continue; }
+                if (tempGrid[ty]?.[tx] === 1) newCells++;
+                path.push({x:tx, y:ty}); simX = tx; simY = ty;
+                let nx = simX + dx, ny = simY + dy;
+                let nextIsP = portals && ((nx === portals.A.x && ny === portals.A.y) || (nx === portals.B.x && ny === portals.B.y));
+                if (nx < 0 || nx >= size || ny < 0 || ny >= size || (!nextIsP && protectedWalls[ny]?.[nx]) || (!nextIsP && tempGrid[ny]?.[nx] === 1)) {
+                    if (newCells > 0) candidates.push({ path: [...path], newCells, wx: (nx>=0&&nx<size&&ny>=0&&ny<size&&!nextIsP?nx:-1), wy: (nx>=0&&nx<size&&ny>=0&&ny<size&&!nextIsP?ny:-1), dx, dy });
+                }
+            }
+            return candidates;
+        }
+
+        function validateMap(grid, startX, startY, solution, portals) {
+            let g = grid.map(r => [...r]); let bx = startX, by = startY; g[by][bx] = 2; let tps = 0;
+            for(let move of solution) {
+                let lp = 0; while(true) {
+                    lp++; if(lp > 300) return { valid: false, teleports: 0 };
+                    let nx = bx+move.dx, ny = by+move.dy;
+                    if(nx>=0 && nx<g[0].length && ny>=0 && ny<g.length && g[ny][nx] !== 1) {
+                        bx = nx; by = ny; g[by][bx] = 2;
+                        if(portals) {
+                            if(bx===portals.A.x && by===portals.A.y) { bx=portals.B.x; by=portals.B.y; g[by][bx]=2; tps++; }
+                            else if(bx===portals.B.x && by===portals.B.y) { bx=portals.A.x; by=portals.A.y; g[by][bx]=2; tps++; }
+                        }
+                    } else break;
+                }
+            }
+            return { valid: !g.some(row => row.includes(0)), teleports: tps };
+        }
+
+        function generateLevel() {
+            usedSolution = false; 
+            const size = CONFIG.GRID_SIZE; const ATTEMPTS = 120;
+            let generatedMaps = [];
+            for (let a = 0; a < ATTEMPTS; a++) {
+                let tempGrid = Array.from({ length: size }, () => Array(size).fill(1));
+                let protectedWalls = Array.from({ length: size }, () => Array(size).fill(false));
+                let tempSolution = []; let tempPortals = null; let isSplit = false;
+                
+                if (CONFIG.ALLOW_PORTALS && CONFIG.TARGET_PERCENTILE >= 0.8 && Math.random() < 0.7) {
+                    isSplit = Math.random() < 0.45;
+                    if (isSplit) {
+                        let isV = Math.random() < 0.5; let sLine = Math.floor(size/2) + (Math.random()<0.5?-1:1);
+                        if (isV) { for(let i=0; i<size; i++) protectedWalls[i][sLine]=true; tempPortals = { A: {x:Math.floor(Math.random()*sLine), y:Math.floor(Math.random()*size), color: '#f97316'}, B: {x:sLine+1+Math.floor(Math.random()*(size-sLine-1)), y:Math.floor(Math.random()*size), color: '#0ea5e9'} }; }
+                        else { for(let i=0; i<size; i++) protectedWalls[sLine][i]=true; tempPortals = { A: {x:Math.floor(Math.random()*size), y:Math.floor(Math.random()*sLine), color: '#f97316'}, B: {x:Math.floor(Math.random()*size), y:sLine+1+Math.floor(Math.random()*(size-sLine-1)), color: '#0ea5e9'} }; }
+                    } else {
+                        let ax = Math.floor(Math.random()*size), ay = Math.floor(Math.random()*size), bx = Math.floor(Math.random()*size), by = Math.floor(Math.random()*size);
+                        let lp=0; while(Math.abs(ax-bx)+Math.abs(ay-by)<4) { lp++; if(lp>30)break; bx=Math.floor(Math.random()*size); by=Math.floor(Math.random()*size); }
+                        tempPortals = { A: {x:ax,y:ay,color:'#f97316'}, B: {x:bx,y:by,color:'#0ea5e9'} };
+                    }
+                    if(tempPortals){ tempGrid[tempPortals.A.y][tempPortals.A.x] = 0; tempGrid[tempPortals.B.y][tempPortals.B.x] = 0; }
+                }
+                
+                let sx, sy, lps=0; do { lps++; if(lps>50)break; sx=Math.floor(Math.random()*size); sy=Math.floor(Math.random()*size); } while(protectedWalls[sy]?.[sx] || (tempPortals && ((sx===tempPortals.A.x&&sy===tempPortals.A.y)||(sx===tempPortals.B.x&&sy===tempPortals.B.y))));
+                tempGrid[sy][sx] = 0; let cx=sx, cy=sy, steps=0, intersections=0;
+                
+                let loopGen=0;
+                while (true) {
+                    loopGen++; if(loopGen>200)break;
+                    let cands = []; const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
+                    for (let dir of dirs) cands.push(...getSlideCandidates(cx,cy,dir[0],dir[1],tempGrid,protectedWalls,tempPortals,size));
+                    if (cands.length === 0) break;
+                    if (cands.length > 1) intersections++;
+                    let b = cands[Math.floor(Math.random()*cands.length)];
+                    tempSolution.push({ dx:b.dx, dy:b.dy });
+                    for(let p of b.path) if(tempGrid[p.y]?.[p.x] === 1) tempGrid[p.y][p.x] = 0;
+                    cx = b.path[b.path.length-1].x; cy = b.path[b.path.length-1].y;
+                    if (b.wx!==-1 && protectedWalls[b.wy]) protectedWalls[b.wy][b.wx] = true;
+                    steps++;
+                }
+                
+                let val = validateMap(tempGrid, sx, sy, tempSolution, tempPortals);
+                if (!val.valid) continue;
+                if (tempGrid.flat().filter(v => v === 0).length < size * size * 0.3) continue;
+                
+                let score = calculateBalancedDifficulty(tempGrid, steps, intersections, tempPortals!==null, isSplit, CONFIG.TARGET_PERCENTILE);
+                if (tempPortals && val.teleports < 2 && CONFIG.TARGET_PERCENTILE >= 1.0) score -= 100000;
+                generatedMaps.push({ grid:tempGrid, sx, sy, score:score, solution:tempSolution, portals:tempPortals, isSplit });
+            }
+            
+            generatedMaps.sort((a,b) => a.score - b.score);
+            let target = Math.floor(generatedMaps.length * CONFIG.TARGET_PERCENTILE) - 1;
+            if (target < 0) target = 0;
+            let m = generatedMaps[target];
+            
+            grid = m.grid; startPos = {x:m.sx, y:m.sy}; ball = {x:m.sx, y:m.sy}; currentPortals = m.portals;
+            currentMapScore = m.score; currentSolution = m.solution;
+            maxSteps = Math.floor(currentSolution.length * (1.2 + (0.3*(1-CONFIG.TARGET_PERCENTILE))) + 4);
+            currentSteps = 0; 
+            
+            if (diffDisplay) diffDisplay.innerText = currentMapScore;
+            
+            let themeKey = CONFIG.TARGET_PERCENTILE <= 0.5 ? 'normal' : (CONFIG.TARGET_PERCENTILE <= 0.8 ? 'elite' : 'master');
+            let diffText = themeKey === 'normal' ? '普通' : (themeKey === 'elite' ? '精英' : '宗师');
+            const theme = THEMES[themeKey]; CONFIG.COLORS = { ...theme };
+            document.getElementById('appBody').className = `${theme.BODY_BG} text-white flex items-center justify-center min-h-screen p-3 md:p-8`;
+            document.getElementById('mainTitle').className = `text-2xl md:text-3xl font-black transition-colors duration-500 ${theme.TITLE}`;
+            let extra = []; if(currentPortals) extra.push('PORTAL'); if(m.isSplit) extra.push('SPLIT');
+            document.getElementById('mapInfoLabel').innerText = `${CONFIG.GRID_SIZE}x${CONFIG.GRID_SIZE} | ${diffText} ${extra.length>0?' | '+extra.join(' | '):''}`;
+            
+            snapVisuals(); updateStepsUI();
+        }
+
+        async function moveBall(dx, dy) {
+            if (isMoving || !gameActive || isDemonstrating) return;
+            const prevGrid = grid.map(r => [...r]); const prevBall = { ...ball }; const ps = currentSteps;
+            let moved = false; isMoving = true;
+            let lp = 0; while(true) {
+                lp++; if(lp>200) break;
+                const nx = ball.x+dx, ny = ball.y+dy;
+                if(nx>=0 && nx<CONFIG.GRID_SIZE && ny>=0 && ny<CONFIG.GRID_SIZE && grid[ny]?.[nx] !== 1) {
+                    ball.x=nx; ball.y=ny; if(grid[ball.y]) grid[ball.y][ball.x]=2; moved=true;
+                    let tp = checkPortal(ball.x, ball.y);
+                    if(tp) { ball.x=tp.x; ball.y=tp.y; if(grid[ball.y]) grid[ball.y][ball.x]=2; vBall.x=ball.x; vBall.y=ball.y; trails=[]; }
+                    await new Promise(r => setTimeout(r, Math.max(8, 25-CONFIG.GRID_SIZE)));
+                } else break;
+            }
+            if(moved) {
+                if(dx!==0){vBall.sx=0.6; vBall.sy=1.3;} else {vBall.sx=1.3; vBall.sy=0.6;}
+                history.push({ grid:prevGrid, ball:prevBall, steps:ps }); currentSteps++; updateStepsUI();
+                
+                modifyScore(10); 
+
+                if(!grid.some(row => row.includes(0))) { 
+                    gameActive=false; 
+                    let finalReward = usedSolution ? Math.floor(currentMapScore * 0.5) : currentMapScore;
+                    modifyScore(finalReward); 
+                    document.getElementById('winScore').innerText = '+' + finalReward; 
+                    setTimeout(()=> winOverlay.classList.remove('hidden'), 400); 
+                } else if(currentSteps >= maxSteps) { gameActive=false; setTimeout(()=> failOverlay.classList.remove('hidden'), 300); }
+            }
+            isMoving = false;
+        }
+
+        function checkPortal(x,y) { if(!currentPortals) return null; if(x===currentPortals.A.x&&y===currentPortals.A.y) return currentPortals.B; if(x===currentPortals.B.x&&y===currentPortals.B.y) return currentPortals.A; return null; }
+        function handleDpad(dx,dy) { if(isDemonstrating) exitDemo(); moveBall(dx,dy); }
+
+        function showSolution() {
+            if(isMoving || isDemonstrating || !gameActive) return;
+            
+            usedSolution = true;
+
+            isDemonstrating = true; failOverlay.classList.add('hidden');
+            
+            standardButtons.classList.add('opacity-0');
+            setTimeout(() => {
+                standardButtons.classList.add('hidden');
+                demoControls.classList.remove('hidden');
+                demoControls.classList.add('flex');
+            }, 300);
+
+            demoSavedState = { grid:grid.map(r=>[...r]), ball:{...ball}, history:[...history], steps:currentSteps };
+            demoFrames = []; let dG = grid.map(r=>r.map(v=>v===2?0:v)); let dB = {...startPos}; dG[dB.y][dB.x]=2;
+            demoFrames.push({ grid:dG.map(r=>[...r]), ball:{...dB}, isStop:true, dir:{dx:0,dy:0}, tp:false, step:0 });
+            for(let i=0; i<currentSolution.length; i++){
+                let move = currentSolution[i]; let lp=0;
+                while(true){
+                    lp++; if(lp>200)break;
+                    let nx=dB.x+move.dx, ny=dB.y+move.dy;
+                    if(nx>=0&&nx<CONFIG.GRID_SIZE&&ny>=0&&ny<CONFIG.GRID_SIZE&&dG[ny]?.[nx]!==1){
+                        dB.x=nx; dB.y=ny; dG[dB.y][dB.x]=2;
+                        let jTp=false, target=checkPortal(dB.x,dB.y); if(target){ dB.x=target.x; dB.y=target.y; dG[dB.y][dB.x]=2; jTp=true; }
+                        demoFrames.push({ grid:dG.map(r=>[...r]), ball:{...dB}, isStop:false, dir:move, tp:jTp, step:i+1 });
+                    } else break;
+                }
+                demoFrames[demoFrames.length-1].isStop = true;
+            }
+            document.getElementById('demoScrubber').max = demoFrames.length - 1; demoCurrentFrame = 0; demoIsPlaying = true; renderDemoFrame(); playDemoLoop();
+        }
+
+        async function playDemoLoop() {
+            while (isDemonstrating) {
+                if (demoIsPlaying && demoCurrentFrame < demoFrames.length - 1) { demoCurrentFrame++; renderDemoFrame(); let delay = demoFrames[demoCurrentFrame].isStop ? 600 : 45; await new Promise(r => setTimeout(r, delay / demoSpeedMultiplier)); }
+                else if (demoIsPlaying) { demoIsPlaying = false; document.getElementById('demoPlayBtn').innerText = '▶️'; }
+                else await new Promise(r => setTimeout(r, 100));
+            }
+        }
+
+        function renderDemoFrame() {
+            const f = demoFrames[demoCurrentFrame]; if(!f) return; grid = f.grid; ball = f.ball;
+            document.getElementById('demoScrubber').value = demoCurrentFrame; document.getElementById('demoStepLabel').innerText = `${f.step} / ${currentSolution.length}`;
+            if(f.tp){ vBall.x=ball.x; vBall.y=ball.y; trails=[]; }
+            else if(f.isStop && demoCurrentFrame>0){ if(f.dir.dx!==0){vBall.sx=0.6; vBall.sy=1.3;} else {vBall.sx=1.3; vBall.sy=0.6;} }
+        }
+
+        function exitDemo() { 
+            isDemonstrating = false; 
+            demoControls.classList.add('hidden'); demoControls.classList.remove('flex'); 
+            standardButtons.classList.remove('hidden'); 
+            setTimeout(() => standardButtons.classList.remove('opacity-0'), 50);
+            if (demoSavedState) { grid=demoSavedState.grid; ball=demoSavedState.ball; history=demoSavedState.history; currentSteps=demoSavedState.steps; updateStepsUI(); gameActive=true; snapVisuals(); demoSavedState=null; } 
+        }
+
+        function initCanvas() { const c = canvas.parentElement; canvas.width=c.clientWidth; canvas.height=c.clientWidth; if(!renderLoopId) renderLoopId=requestAnimationFrame(renderLoop); }
+        function drawPortal(ctx,x,y,ts,t,color) { ctx.save(); ctx.translate(x*ts+ts/2, y*ts+ts/2); ctx.rotate(t); ctx.shadowBlur=ts*0.4; ctx.shadowColor=color; ctx.beginPath(); ctx.arc(0,0,ts*0.28,0,Math.PI*2); ctx.fillStyle='#0f172a'; ctx.fill(); ctx.lineWidth=ts*0.1; ctx.strokeStyle=color; ctx.beginPath(); ctx.arc(0,0,ts*0.28,0,Math.PI*2); ctx.stroke(); ctx.rotate(-t * 2); ctx.setLineDash([ts*0.1, ts*0.15]); ctx.beginPath(); ctx.arc(0,0,ts*0.18,0,Math.PI*2); ctx.stroke(); ctx.restore(); }
+        
+        function renderLoop() {
+            renderLoopId = requestAnimationFrame(renderLoop); if(!grid || grid.length===0) return;
+            vBall.x += (ball.x-vBall.x)*0.4; vBall.y += (ball.y-vBall.y)*0.4;
+            const sp=0.35, dp=0.65; vBall.vsx += (1-vBall.sx)*sp; vBall.vsx*=dp; vBall.sx+=vBall.vsx; vBall.vsy += (1-vBall.sy)*sp; vBall.vsy*=dp; vBall.sy+=vBall.vsy;
+            if(Math.abs(vBall.x-ball.x)>0.01 || Math.abs(vBall.y-ball.y)>0.01) trails.push({x:vBall.x, y:vBall.y, life:1.0});
+            for(let i=trails.length-1; i>=0; i--){ trails[i].life-=0.1; if(trails[i].life<=0) trails.splice(i,1); }
+            ctx.clearRect(0,0,canvas.width,canvas.height); const ts = canvas.width/CONFIG.GRID_SIZE;
+            for(let y=0; y<CONFIG.GRID_SIZE; y++){
+                for(let x=0; x<CONFIG.GRID_SIZE; x++){
+                    const t = grid[y]?.[x]; if(t===1){ ctx.fillStyle=CONFIG.COLORS.WALL; ctx.fillRect(x*ts,y*ts,ts,ts); ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1.5; ctx.strokeRect(x*ts+2,y*ts+2,ts-4,ts-4); }
+                    else { ctx.fillStyle=CONFIG.COLORS.BG; ctx.fillRect(x*ts,y*ts,ts,ts); if(t===2){ ctx.fillStyle=CONFIG.COLORS.FILLED; const p=ts*0.06; ctx.beginPath(); 
+                        const rx=x*ts+p, ry=y*ts+p, rw=ts-p*2, rh=ts-p*2, rd=ts*0.18; 
+                        ctx.moveTo(rx+rd, ry); ctx.arcTo(rx+rw, ry, rx+rw, ry+rh, rd); ctx.arcTo(rx+rw, ry+rh, rx, ry+rh, rd); ctx.arcTo(rx, ry+rh, rx, ry, rd); ctx.arcTo(rx, ry, rx+rw, ry, rd); ctx.closePath();
+                        ctx.fill(); } }
+                    ctx.strokeStyle='rgba(255,255,255,0.02)'; ctx.lineWidth=0.5; ctx.strokeRect(x*ts, y*ts, ts, ts);
+                }
+            }
+            if(currentPortals){ const pt=performance.now()/300; drawPortal(ctx,currentPortals.A.x,currentPortals.A.y,ts,pt,currentPortals.A.color); drawPortal(ctx,currentPortals.B.x,currentPortals.B.y,ts,-pt,currentPortals.B.color); }
+            ctx.save(); for (let t of trails){ ctx.globalAlpha=t.life*0.4; ctx.fillStyle=CONFIG.COLORS.BALL; ctx.beginPath(); ctx.arc(t.x*ts+ts/2, t.y*ts+ts/2, ts*0.32*t.life,0,Math.PI*2); ctx.fill(); } ctx.restore();
+            const bx=vBall.x*ts+ts/2, by=vBall.y*ts+ts/2; ctx.save(); ctx.translate(bx,by); ctx.scale(Math.max(0.1,vBall.sx), Math.max(0.1,vBall.sy)); ctx.shadowBlur=ts*0.3; ctx.shadowColor=CONFIG.COLORS.BALL; ctx.fillStyle=CONFIG.COLORS.BALL; ctx.beginPath(); ctx.arc(0,0,ts*0.35,0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(-ts*0.12,-ts*0.12,ts*0.08,0,Math.PI*2); ctx.fill(); ctx.restore();
+        }
+
+        document.getElementById('demoScrubber').addEventListener('input', function() { demoIsPlaying=false; document.getElementById('demoPlayBtn').innerText='▶️'; demoCurrentFrame=parseInt(this.value); renderDemoFrame(); snapVisuals(); });
+        document.getElementById('demoPlayBtn').addEventListener('click', function() { if(demoCurrentFrame>=demoFrames.length-1) demoCurrentFrame=0; demoIsPlaying=!demoIsPlaying; this.innerText=demoIsPlaying?'⏸️':'▶️'; });
+        document.getElementById('demoSpeedBtn').addEventListener('click', function() { demoSpeedMultiplier = (demoSpeedMultiplier>=3.0)?0.5:(demoSpeedMultiplier===1.0?2.0:(demoSpeedMultiplier===2.0?3.0:1.0)); this.innerText = demoSpeedMultiplier+'x'; });
+
+        window.addEventListener('keydown', e => { if (isDemonstrating) return; if (e.key.includes('Arrow')) e.preventDefault(); if (e.key === 'ArrowUp') moveBall(0, -1); if (e.key === 'ArrowDown') moveBall(0, 1); if (e.key === 'ArrowLeft') moveBall(-1, 0); if (e.key === 'ArrowRight') moveBall(1, 0); });
+        canvas.addEventListener('touchstart', e => { if (isDemonstrating) return; tX=e.touches[0].clientX; tY=e.touches[0].clientY; e.preventDefault(); }, { passive: false });
+        canvas.addEventListener('touchend', e => { if (isDemonstrating || !gameActive) return; const dx=e.changedTouches[0].clientX-tX, dy=e.changedTouches[0].clientY-tY; if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) { if (Math.abs(dx) > Math.abs(dy)) moveBall(dx>0?1:-1, 0); else moveBall(0, dy>0?1:-1); } });
+        
+        document.getElementById('undoBtn').onclick = () => { if(gameActive && !isDemonstrating && history.length>0){ modifyScore(-Math.floor(currentMapScore * 0.03)); const l=history.pop(); grid=l.grid; ball={...l.ball}; currentSteps=l.steps; updateStepsUI(); snapVisuals(); } };
+        document.getElementById('resetBtn').onclick = () => { if(!isDemonstrating){ modifyScore(-Math.floor(currentMapScore * 0.08)); grid=grid.map(r=>r.map(v=>v===2?0:v)); ball={...startPos}; if(grid[ball.y]) grid[ball.y][ball.x]=2; history=[]; currentSteps=0; updateStepsUI(); gameActive=true; snapVisuals(); } };
+        function handleNextLevel() { winOverlay.classList.add('hidden'); initGame(); }
+        function handleFailUndo() { failOverlay.classList.add('hidden'); gameActive = true; document.getElementById('undoBtn').click(); }
+        function handleFailReset() { failOverlay.classList.add('hidden'); document.getElementById('resetBtn').click(); }
+        
+        function initGame() { isDemonstrating=false; gameActive=true; history=[]; failOverlay.classList.add('hidden'); demoControls.classList.add('hidden'); demoControls.classList.remove('flex'); standardButtons.classList.remove('hidden', 'opacity-0'); generateLevel(); initCanvas(); }
+
+        window.onload = () => {
+            const scoreEl = document.getElementById('total-score');
+            if (scoreEl) scoreEl.innerText = totalScore;
+            initGame();
+        }; 
+        window.onresize = initCanvas;
+    </script>
 </body>
 </html>
