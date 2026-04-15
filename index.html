@@ -1,621 +1,523 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>方格填充</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>傅里叶绘图器</title>
+    <!-- 引入 Tailwind CSS 库 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { touch-action: none; overflow-x: hidden; transition: background-color 0.5s ease; }
-        canvas { border-radius: 12px; box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8); transition: all 0.5s ease; width: 100%; height: 100%; }
-        @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        .animate-pop { animation: popIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .danger-pulse { animation: pulse 1s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
-        input[type=range] { accent-color: currentColor; outline: none; }
-        .progress-transition { transition: width 0.3s ease-out, background-color 0.3s ease; }
-        .dpad-btn { transition: all 0.1s; -webkit-tap-highlight-color: transparent; }
-        .dpad-btn:active { transform: scale(0.9); filter: brightness(1.4); }
-        @keyframes floatUpFade { 0% { transform: translateY(0px) scale(0.8); opacity: 1; } 100% { transform: translateY(-40px) scale(1.2); opacity: 0; } }
-        .floating-score { position: absolute; animation: floatUpFade 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; font-weight: 900; pointer-events: none; z-index: 100; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
-        
-        /* 全局 Toast 提示框 */
-        #toast { position: fixed; top: -50px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.95); color: white; padding: 12px 24px; border-radius: 999px; font-weight: bold; border: 1px solid rgba(255,255,255,0.1); z-index: 1000; opacity: 0; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-size: 14px; white-space: nowrap;}
-        #toast.show { top: 30px; opacity: 1; }
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            background: #1e293b;
+            cursor: crosshair;
+            touch-action: none; /* 防止在手机上绘制时屏幕滚动 */
+        }
+        /* 自定义滑块样式 */
+        input[type=range] {
+            accent-color: #06b6d4;
+        }
+        /* 数学公式使用等宽字体并增加发光效果 */
+        .math-formula {
+            font-family: 'Courier New', Courier, monospace;
+            text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
+        }
     </style>
 </head>
-<body id="appBody" class="bg-slate-900 text-white flex items-center justify-center min-h-screen p-3 md:p-8">
-
-    <!-- 全局提示框 -->
-    <div id="toast">Message</div>
-
-    <!-- 设置与种子面板 -->
-    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-[300] flex items-center justify-center p-4 overflow-y-auto">
-        <div class="animate-pop bg-slate-800 p-6 rounded-3xl border border-slate-600 w-full max-w-[420px] shadow-2xl my-auto">
-            <h2 class="text-2xl font-black text-orange-400 mb-6 border-b border-slate-700 pb-2 text-center uppercase tracking-widest text-shadow">Control Center</h2>
-            
-            <div class="mb-5">
-                <div class="flex justify-between mb-2">
-                    <label class="text-slate-300 font-medium text-sm">网格尺寸 (8 - 18)</label>
-                    <span id="sizeLabel" class="text-orange-400 font-bold">10 x 10</span>
-                </div>
-                <input type="range" id="sizeSlider" min="8" max="18" value="10" class="w-full text-orange-500 cursor-pointer">
-            </div>
-
-            <div class="mb-5 bg-slate-900/50 p-4 rounded-xl border border-slate-700">
-                <label class="flex items-center justify-between cursor-pointer">
-                    <div class="text-slate-300 font-bold text-sm">传送门 (Portals)</div>
-                    <input type="checkbox" id="portalToggle" class="w-5 h-5 accent-orange-500 rounded cursor-pointer" checked>
-                </label>
-            </div>
-
-            <div class="mb-6">
-                <label class="text-slate-300 font-medium mb-3 block text-sm">难度等级</label>
-                <div class="grid grid-cols-3 gap-2">
-                    <button class="diff-btn bg-emerald-600/20 text-emerald-400 border border-emerald-600 rounded-lg py-2 font-bold transition-all text-xs" data-diff="0.5">普通</button>
-                    <button class="diff-btn bg-cyan-600/20 text-cyan-400 border border-cyan-600 rounded-lg py-2 font-bold transition-all text-xs" data-diff="0.8">精英</button>
-                    <button class="diff-btn bg-orange-600 text-white border border-orange-500 rounded-lg py-2 font-bold transition-all text-xs" data-diff="1.0">宗师</button>
-                </div>
-            </div>
-
-            <div class="mb-6 p-4 bg-black/40 rounded-xl border border-white/5">
-                <label class="text-slate-400 font-bold mb-2 block text-xs uppercase tracking-widest">坐标 (Seed)</label>
-                <div class="flex gap-2">
-                    <input type="text" id="seedInput" placeholder="输入坐标代码 (如 S10-D3-P1-R123)" class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500 font-mono transition-colors">
-                    <button onclick="loadSeedFromInput()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-lg text-xs transition-all active:scale-95 shadow-md whitespace-nowrap">跃迁</button>
-                </div>
-            </div>
-
-            <button onclick="applySettings()" class="w-full bg-slate-200 hover:bg-white text-slate-900 font-black py-4 rounded-xl shadow-lg active:scale-95 transition-all text-sm uppercase tracking-widest">重启随机地图 (Apply)</button>
-            <button onclick="closeSettings()" class="w-full mt-2 text-slate-500 text-xs font-bold py-3 uppercase tracking-widest hover:text-slate-300 transition-colors">Cancel</button>
-        </div>
+<body class="min-h-screen flex flex-col items-center py-10 px-4">
+    
+    <!-- 标题和说明 -->
+    <div class="text-center mb-6">
+        <h1 class="text-4xl font-bold mb-3 text-cyan-400 tracking-wide">傅里叶绘图器</h1>
+        <p class="text-slate-400 max-w-2xl mx-auto text-sm md:text-base">
+            在下方自由绘制任意多笔图案。点击“生成傅里叶动画”，程序将计算离散傅里叶变换并用旋转的圆重构它。<br>
+            <span class="text-emerald-400 font-semibold"></span>
+        </p>
     </div>
 
-    <div id="winOverlay" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[250] flex items-center justify-center p-4">
-        <div class="animate-pop bg-slate-800 p-8 rounded-3xl border-2 border-emerald-500 text-center shadow-2xl w-full max-w-sm">
-            <div class="text-6xl mb-4">👑</div>
-            <h2 class="text-2xl font-black text-emerald-400 mb-2 tracking-widest uppercase text-shadow">Clear!</h2>
-            <p class="text-slate-400 mb-2">积分奖励: <span id="winScore" class="text-yellow-400 font-black text-2xl"></span></p>
-            <button onclick="handleNextLevel()" class="w-full bg-emerald-600 text-white font-black py-4 rounded-2xl mt-4 shadow-lg active:scale-95 transition-all">下一关 (Next Warp)</button>
-        </div>
+    <!-- 控制面板 -->
+    <div class="flex flex-wrap gap-4 mb-6 justify-center w-full max-w-3xl">
+        <button id="btn-clear" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-white font-medium transition duration-200 flex-1 sm:flex-none">
+            清空 / 重新绘制
+        </button>
+        <button id="btn-animate" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white font-medium transition duration-200 shadow-[0_0_15px_rgba(6,182,212,0.4)] flex-1 sm:flex-none">
+            生成傅里叶动画
+        </button>
     </div>
 
-    <div id="failOverlay" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[250] flex items-center justify-center p-4">
-        <div class="animate-pop bg-slate-800 p-8 rounded-3xl border-2 border-red-500 text-center shadow-2xl w-full max-w-sm">
-            <div class="text-5xl mb-4">⚠️</div>
-            <h2 class="text-xl font-black text-red-400 mb-2 uppercase">你失败了</h2>
-            <div class="grid grid-cols-1 gap-3 mt-4">
-                <button onclick="handleFailUndo()" class="bg-blue-600 text-white font-bold py-4 rounded-xl active:scale-95">↩️ 撤销以重整旗鼓 (-3%)</button>
-                <button onclick="handleFailReset()" class="bg-slate-600 text-white font-bold py-4 rounded-xl active:scale-95">🔄 重置关卡 (-8%)</button>
+    <!-- 动画参数调节面板 (计算后显示) -->
+    <div id="controls-anim" class="w-full max-w-3xl bg-slate-800/80 p-5 rounded-xl mb-6 hidden border border-slate-700 backdrop-blur-sm">
+        <div class="flex flex-col md:flex-row gap-6">
+            <div class="flex-1 space-y-2">
+                <div class="flex justify-between">
+                    <label class="text-sm text-slate-300">使用的圆数量 (最大还原精度)</label>
+                    <span id="val-circles" class="text-cyan-400 font-mono text-sm"></span>
+                </div>
+                <input type="range" id="slider-circles" min="1" max="100" value="100" class="w-full">
+            </div>
+            <div class="flex-1 space-y-2">
+                <div class="flex justify-between">
+                    <label class="text-sm text-slate-300">动画绘制速度</label>
+                    <span id="val-speed" class="text-cyan-400 font-mono text-sm">1.0x</span>
+                </div>
+                <input type="range" id="slider-speed" min="0.1" max="5" step="0.1" value="1" class="w-full">
             </div>
         </div>
     </div>
 
-    <div class="w-full max-w-[1200px] flex flex-col md:flex-row gap-6 md:gap-12 items-center md:items-start justify-center">
-        <div class="w-full max-w-[500px] flex-shrink-0 flex flex-col gap-4">
-            <div class="flex justify-between items-end px-1">
-                <div class="flex flex-col">
-                    <h1 class="text-2xl md:text-3xl font-black text-orange-400 flex items-center gap-2" id="mainTitle">
-                        PATH FILLER
-                        <button onclick="openSettings()" class="bg-white/10 p-1.5 rounded-lg text-white hover:bg-white/20 transition-all shadow-sm">⚙️</button>
-                        <button onclick="copySeedToClipboard()" class="bg-white/5 p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/20 transition-all shadow-sm" title="复制关卡种子">🔗</button>
-                    </h1>
-                    <p id="mapInfoLabel" class="text-slate-500 text-[9px] md:text-xs font-black tracking-widest mt-1 opacity-80 uppercase">Loading Space Data...</p>
-                </div>
-                <div class="flex gap-4 md:gap-8 items-end">
-                    <div class="relative flex flex-col items-end">
-                        <span class="text-[9px] text-yellow-500 font-black tracking-tighter">TOTAL SCORE</span>
-                        <div id="total-score" class="text-2xl md:text-4xl font-mono font-black text-yellow-400 drop-shadow-[0_0_12px_rgba(250,204,21,0.5)]">0</div>
-                        <div id="score-anchor" class="absolute -top-6 right-0"></div>
-                    </div>
-                    <div class="flex flex-col items-end">
-                        <span class="text-[9px] text-slate-500 font-black">VALUE (D)</span>
-                        <div id="difficulty-score" class="text-lg md:text-2xl font-mono font-bold text-slate-400">0</div>
-                    </div>
-                </div>
-            </div>
-            <div class="relative w-full aspect-square bg-black/50 rounded-[2rem] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.6)] border border-white/5">
-                <canvas id="gameCanvas" class="z-10"></canvas>
-            </div>
-        </div>
+    <!-- 主画布 -->
+    <div id="canvas-container">
+        <!-- 固定内部分辨率为 800x800，由 CSS 控制实际显示大小 -->
+        <canvas id="fourierCanvas" width="800" height="800"></canvas>
+    </div>
 
-        <div class="w-full flex-1 flex flex-col gap-6 md:pt-12">
-            <div class="bg-black/40 rounded-3xl p-4 border border-white/5 backdrop-blur-md shadow-2xl">
-                <div class="flex justify-between text-[10px] font-black mb-2 uppercase text-slate-400 tracking-tighter">
-                    <span>Power Efficiency</span>
-                    <span id="stepCounterText" class="text-emerald-400 font-mono">0 / 0</span>
-                </div>
-                <div class="w-full bg-slate-900 rounded-full h-3 md:h-4 p-1 overflow-hidden ring-1 ring-white/10">
-                    <div id="stepProgressBar" class="bg-emerald-500 h-full rounded-full progress-transition shadow-[0_0_10px_rgba(16,185,129,0.5)]" style="width: 0%"></div>
-                </div>
-            </div>
-            <div class="flex flex-row md:flex-col gap-4 items-center justify-between w-full h-full">
-                <div class="relative w-[45%] md:w-full min-h-[170px]">
-                    <div id="standardButtons" class="grid grid-cols-2 gap-2 h-full transition-opacity duration-300">
-                        <button id="undoBtn" class="bg-slate-800/90 hover:bg-slate-700 py-4 rounded-2xl font-black text-[10px] md:text-xs uppercase border border-white/5 flex flex-col items-center gap-1 shadow-lg active:scale-90 transition-all">
-                            <span class="text-xl">↩️</span>撤销 (-3%)
-                        </button>
-                        <button id="resetBtn" class="bg-slate-800/90 hover:bg-slate-700 py-4 rounded-2xl font-black text-[10px] md:text-xs uppercase border border-white/5 flex flex-col items-center gap-1 shadow-lg active:scale-90 transition-all">
-                            <span class="text-xl">🔄</span>重置 (-8%)
-                        </button>
-                        <button onclick="showSolution()" class="col-span-2 bg-orange-600/10 hover:bg-orange-600/20 border-2 border-orange-500/40 py-4 rounded-2xl font-black text-orange-400 text-xs md:text-sm shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-all">
-                            <span>💡</span>上帝视角 (收益减半)
-                        </button>
-                        <button onclick="handleNextLevel()" class="col-span-2 py-2 text-slate-600 text-[10px] font-black uppercase tracking-widest hover:text-slate-400 transition-colors">Skip Space</button>
-                    </div>
-                    <div id="demoControls" class="hidden absolute inset-0 bg-slate-800/95 border-2 border-orange-500/60 rounded-3xl p-3 flex-col justify-between shadow-2xl animate-pop">
-                        <div class="flex justify-between items-center mb-1">
-                            <h3 class="text-orange-400 font-black text-[9px] uppercase tracking-widest">Simulation Model</h3>
-                            <span id="demoStepLabel" class="bg-black/60 px-2 py-0.5 rounded font-mono text-[10px] text-orange-400 font-bold tracking-tighter">0 / 0</span>
-                        </div>
-                        <div class="flex items-center gap-3 py-1">
-                            <button id="demoPlayBtn" class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center text-lg active:scale-90 transition-all">⏸️</button>
-                            <input type="range" id="demoScrubber" class="flex-1 h-1.5 bg-slate-900 rounded-lg appearance-none cursor-pointer border border-white/5">
-                        </div>
-                        <div class="flex gap-2">
-                            <button id="demoSpeedBtn" class="flex-1 h-8 rounded-lg bg-black/50 text-[10px] font-black border border-white/10 text-white">1.0x</button>
-                            <button onclick="exitDemo()" class="flex-[2] bg-red-600/90 text-white font-black py-1.5 rounded-lg text-[10px] uppercase border border-red-400/50 transition-all active:scale-95">Stop</button>
-                        </div>
-                    </div>
-                </div>
-                <div id="dpadWrapper" class="w-[50%] md:w-full flex justify-center md:justify-center select-none">
-                    <div class="grid grid-cols-3 gap-2 p-3 bg-white/5 rounded-[45px] border border-white/5 shadow-inner scale-110 md:scale-125">
-                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
-                        <button onclick="handleDpad(0, -1)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m18 15-6-6-6 6"/></svg>
-                        </button>
-                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
-                        <button onclick="handleDpad(-1, 0)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m15 18-6-6 6-6"/></svg>
-                        </button>
-                        <div class="flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></div></div>
-                        <button onclick="handleDpad(1, 0)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m9 18 6-6-6-6"/></svg>
-                        </button>
-                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
-                        <button onclick="handleDpad(0, 1)" class="dpad-btn w-12 h-12 md:w-16 md:h-16 bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-md">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m6 9 6 6 6-6"/></svg>
-                        </button>
-                        <div class="w-12 h-12 md:w-16 md:h-16"></div>
-                    </div>
-                </div>
-            </div>
+    <!-- 傅里叶级数公式展示区 -->
+    <div id="formula-container" class="mt-8 w-full max-w-4xl bg-slate-800/50 p-6 rounded-xl text-center hidden border border-slate-700">
+        <h2 class="text-lg font-semibold mb-3 text-slate-300">复数傅里叶级数展开式 (截取前几大项)</h2>
+        <div id="formula-content" class="math-formula text-lg md:text-xl text-cyan-200 overflow-x-auto whitespace-nowrap pb-2">
+            <!-- 公式将通过 JS 生成并注入到这里 -->
         </div>
     </div>
 
     <script>
-        /* ================= UI与系统工具 ================= */
-        let toastTimeout = null;
-        function showToast(msg, isError = false) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.borderColor = isError ? 'rgba(239, 68, 68, 0.5)' : 'rgba(16, 185, 129, 0.5)';
-            t.style.color = isError ? '#fca5a5' : '#6ee7b7';
-            t.classList.add('show');
-            if(toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
-        }
-
-        let totalScore = parseInt(localStorage.getItem('pathFiller_Score_FinalV3')) || 0;
-        let usedSolution = false; 
-
-        function modifyScore(amt) {
-            if (amt === 0) return;
-            totalScore += amt; if (totalScore < 0) totalScore = 0;
-            localStorage.setItem('pathFiller_Score_FinalV3', totalScore);
-            const scoreDisplay = document.getElementById('total-score');
-            if (scoreDisplay) scoreDisplay.innerText = totalScore.toLocaleString();
-            
-            const anchor = document.getElementById('score-anchor');
-            if (!anchor) return;
-            const floater = document.createElement('div');
-            floater.className = `floating-score ${amt > 0 ? 'text-emerald-400' : 'text-red-500'}`;
-            floater.innerText = (amt > 0 ? '+' : '') + amt.toLocaleString();
-            floater.style.left = ((Math.random() - 0.5) * 20) + 'px';
-            anchor.appendChild(floater);
-            setTimeout(() => floater.remove(), 1000);
-        }
-
-        function updateStepsUI() {
-            const counter = document.getElementById('stepCounterText');
-            const progress = document.getElementById('stepProgressBar');
-            if (!counter || !progress) return;
-            counter.innerText = `${currentSteps} / ${maxSteps}`;
-            let ratio = (currentSteps / maxSteps) * 100;
-            progress.style.width = `${Math.min(100, ratio)}%`;
-            counter.className = (maxSteps - currentSteps <= 2) ? 'text-red-400 font-mono danger-pulse' : 'text-emerald-400 font-mono';
-            progress.className = (maxSteps - currentSteps <= 2) ? 'bg-red-500 h-full rounded-full progress-transition' : 'bg-emerald-500 h-full rounded-full progress-transition';
-        }
-
-        function snapVisuals() {
-            vBall.x = ball.x; vBall.y = ball.y; vBall.sx = 1; vBall.sy = 1; vBall.vsx = 0; vBall.vsy = 0; trails = [];
-        }
-
-        /* ================= 伪随机种子系统 (Mulberry32) ================= */
-        let currentPRNGSeed = 0;
-        let gameSeedCode = 0; 
-        
-        function seedPRNG(seed) { currentPRNGSeed = seed; }
-        function randomFloat() {
-            let t = currentPRNGSeed += 0x6D2B79F5;
-            t = Math.imul(t ^ t >>> 15, t | 1);
-            t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-            return ((t ^ t >>> 14) >>> 0) / 4294967296;
-        }
-
-        function getSeedString() {
-            let diffCode = CONFIG.TARGET_PERCENTILE <= 0.5 ? 1 : (CONFIG.TARGET_PERCENTILE <= 0.8 ? 2 : 3);
-            let portCode = CONFIG.ALLOW_PORTALS ? 1 : 0;
-            return `S${CONFIG.GRID_SIZE}-D${diffCode}-P${portCode}-R${gameSeedCode}`;
-        }
-
-        function copySeedToClipboard() {
-            const str = getSeedString();
-            navigator.clipboard.writeText(str).then(() => showToast(`已复制坐标: ${str}`)).catch(() => showToast('复制失败', true));
-        }
-
-        function loadSeedFromInput() {
-            const str = document.getElementById('seedInput').value.trim().toUpperCase();
-            const regex = /^S(\d+)-D([123])-P([01])-R(\d+)$/;
-            const match = str.match(regex);
-            if (!match) { showToast('坐标格式无效!', true); return; }
-            
-            const s = parseInt(match[1]);
-            if (s < 8 || s > 18) { showToast('网格尺寸超出范围(8-18)!', true); return; }
-            
-            CONFIG.GRID_SIZE = s;
-            document.getElementById('sizeSlider').value = s;
-            document.getElementById('sizeLabel').innerText = `${s} x ${s}`;
-            
-            const d = parseInt(match[2]);
-            CONFIG.TARGET_PERCENTILE = d === 1 ? 0.5 : (d === 2 ? 0.8 : 1.0);
-            
-            document.querySelectorAll('.diff-btn').forEach(b => { b.classList.remove('text-white', 'shadow-[0_0_15px_rgba(255,255,255,0.2)]', 'bg-emerald-600', 'bg-cyan-600', 'bg-orange-600'); b.classList.add('bg-opacity-20'); });
-            const targetBtn = document.querySelector(`.diff-btn[data-diff="${CONFIG.TARGET_PERCENTILE.toFixed(1)}"]`);
-            if (targetBtn) {
-                targetBtn.classList.remove('bg-opacity-20'); targetBtn.classList.add('text-white', 'shadow-[0_0_15px_rgba(255,255,255,0.2)]');
-                if(d === 1) targetBtn.classList.add('bg-emerald-600');
-                if(d === 2) targetBtn.classList.add('bg-cyan-600');
-                if(d === 3) targetBtn.classList.add('bg-orange-600');
-            }
-
-            CONFIG.ALLOW_PORTALS = parseInt(match[3]) === 1;
-            document.getElementById('portalToggle').checked = CONFIG.ALLOW_PORTALS;
-            
-            gameSeedCode = parseInt(match[4]);
-            closeSettings();
-            showToast('坐标跃迁成功！');
-            initGame(false); 
-        }
-
-        /* ================= 游戏配置 ================= */
-        const THEMES = {
-            normal: { BODY_BG: 'bg-[#04120b]', BG: '#081a12', WALL: '#2d3e2a', FILLED: '#10b981', BALL: '#fde047', TITLE: 'text-emerald-400' },
-            elite: { BODY_BG: 'bg-[#05050a]', BG: '#0a0a14', WALL: '#32324d', FILLED: '#d946ef', BALL: '#22d3ee', TITLE: 'text-cyan-400' },
-            master: { BODY_BG: 'bg-[#0c0c0c]', BG: '#121212', WALL: '#4a4a4a', FILLED: '#f97316', BALL: '#a3e635', TITLE: 'text-orange-400' }
-        };
-        const CONFIG = { GRID_SIZE: 10, TARGET_PERCENTILE: 1.0, ALLOW_PORTALS: true, COLORS: { ...THEMES.master } };
-
-        const canvas = document.getElementById('gameCanvas');
+        const canvas = document.getElementById('fourierCanvas');
         const ctx = canvas.getContext('2d');
-        const diffDisplay = document.getElementById('difficulty-score');
-        const winOverlay = document.getElementById('winOverlay');
-        const failOverlay = document.getElementById('failOverlay');
-        const demoControls = document.getElementById('demoControls');
-        const standardButtons = document.getElementById('standardButtons');
-        const settingsModal = document.getElementById('settingsModal');
+        const width = canvas.width;
+        const height = canvas.height;
 
-        let grid = []; let ball = { x: 0, y: 0 }; let startPos = { x: 0, y: 0 };
-        let isMoving = false; let gameActive = true; let history = [];
-        let currentMapScore = 0; let maxSteps = 0; let currentSteps = 0; let currentSolution = [];
-        let currentPortals = null; 
+        // 状态变量
+        let state = 'WAITING'; // 状态: WAITING, DRAWING, ANIMATING
+        let isDrawing = false;
+        
+        let allPaths = [];     // 存储所有笔画
+        let currentPath = [];  // 当前正在绘制的笔画
+        let allFourierData = []; // 存储计算后的多组傅里叶系数
+        let allPathTraces = [];  // 存储动画中多条轨迹
 
-        let vBall = { x: 0, y: 0, sx: 1, sy: 1, vsx: 0, vsy: 0 }; let trails = []; let renderLoopId = null;
-        let demoSavedState = null; let demoFrames = []; let demoCurrentFrame = 0;
-        let demoIsPlaying = false; let demoSpeedMultiplier = 1.0; let isDemonstrating = false;
+        let time = 0;          // 动画时间 t
+        let dt = 0;            // 时间步长
 
-        function openSettings() { settingsModal.classList.remove('hidden'); }
-        function closeSettings() { settingsModal.classList.add('hidden'); }
-        function applySettings() {
-            CONFIG.GRID_SIZE = parseInt(document.getElementById('sizeSlider').value);
-            CONFIG.ALLOW_PORTALS = document.getElementById('portalToggle').checked;
-            closeSettings();
-            initGame();
-        }
+        // UI 元素
+        const btnClear = document.getElementById('btn-clear');
+        const btnAnimate = document.getElementById('btn-animate');
+        const animControls = document.getElementById('controls-anim');
+        const sliderCircles = document.getElementById('slider-circles');
+        const sliderSpeed = document.getElementById('slider-speed');
+        const valCircles = document.getElementById('val-circles');
+        const valSpeed = document.getElementById('val-speed');
+        const formulaContainer = document.getElementById('formula-container');
+        const formulaContent = document.getElementById('formula-content');
 
-        document.getElementById('sizeSlider').addEventListener('input', (e) => { 
-            document.getElementById('sizeLabel').innerText = `${e.target.value} x ${e.target.value}`; 
-        });
+        // 初始化画板样式
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
 
-        document.querySelectorAll('.diff-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const targetBtn = e.currentTarget;
-                document.querySelectorAll('.diff-btn').forEach(b => { 
-                    b.classList.remove('text-white', 'shadow-[0_0_15px_rgba(255,255,255,0.2)]', 'bg-emerald-600', 'bg-cyan-600', 'bg-orange-600'); 
-                    b.classList.add('bg-opacity-20'); 
-                });
-                targetBtn.classList.remove('bg-opacity-20'); 
-                targetBtn.classList.add('text-white', 'shadow-[0_0_15px_rgba(255,255,255,0.2)]');
-                if(targetBtn.dataset.diff === "0.5") targetBtn.classList.add('bg-emerald-600');
-                if(targetBtn.dataset.diff === "0.8") targetBtn.classList.add('bg-cyan-600');
-                if(targetBtn.dataset.diff === "1.0") targetBtn.classList.add('bg-orange-600');
-                CONFIG.TARGET_PERCENTILE = parseFloat(targetBtn.dataset.diff);
-            });
-        });
-
-        function calculateBalancedDifficulty(tempGrid, steps, intersections, hasPortal, isSplit, percentile) {
-            const count = tempGrid.flat().filter(v => v === 0 || v === 2).length;
-            const areaBase = count * 10; 
-            const logicScore = steps * 20 + intersections * 30 + (hasPortal ? 300 : 0) + (isSplit ? 400 : 0);
-            let diffMultiplier = percentile === 0.8 ? 1.8 : (percentile === 1.0 ? 3.0 : 1.0);
-            return Math.floor(areaBase + logicScore * diffMultiplier);
-        }
-
-        function getSlideCandidates(cx, cy, dx, dy, tempGrid, protectedWalls, portals, size) {
-            let candidates = []; let simX = cx, simY = cy; let newCells = 0; let path = []; let loopP = 0;
-            while (true) {
-                loopP++; if (loopP > 100) break;
-                let tx = simX + dx, ty = simY + dy;
-                if (tx < 0 || tx >= size || ty < 0 || ty >= size || (protectedWalls[ty]?.[tx] && !(portals && ((tx===portals.A.x && ty===portals.A.y) || (tx===portals.B.x && ty===portals.B.y))))) break;
-                let isP = false, outX = tx, outY = ty;
-                if (portals) {
-                    if (tx === portals.A.x && ty === portals.A.y) { outX = portals.B.x; outY = portals.B.y; isP = true; }
-                    else if (tx === portals.B.x && ty === portals.B.y) { outX = portals.A.x; outY = portals.A.y; isP = true; }
-                }
-                if (isP) { path.push({x:tx, y:ty}); simX = outX; simY = outY; path.push({x:simX, y:simY}); continue; }
-                if (tempGrid[ty]?.[tx] === 1) newCells++;
-                path.push({x:tx, y:ty}); simX = tx; simY = ty;
-                let nx = simX + dx, ny = simY + dy;
-                let nextIsP = portals && ((nx === portals.A.x && ny === portals.A.y) || (nx === portals.B.x && ny === portals.B.y));
-                if (nx < 0 || nx >= size || ny < 0 || ny >= size || (!nextIsP && protectedWalls[ny]?.[nx]) || (!nextIsP && tempGrid[ny]?.[nx] === 1)) {
-                    if (newCells > 0) candidates.push({ path: [...path], newCells, wx: (nx>=0&&nx<size&&ny>=0&&ny<size&&!nextIsP?nx:-1), wy: (nx>=0&&nx<size&&ny>=0&&ny<size&&!nextIsP?ny:-1), dx, dy });
-                }
-            }
-            return candidates;
-        }
-
-        function validateMap(grid, startX, startY, solution, portals) {
-            let g = grid.map(r => [...r]); let bx = startX, by = startY; g[by][bx] = 2; let tps = 0;
-            for(let move of solution) {
-                let lp = 0; while(true) {
-                    lp++; if(lp > 300) return { valid: false, teleports: 0 };
-                    let nx = bx+move.dx, ny = by+move.dy;
-                    if(nx>=0 && nx<g[0].length && ny>=0 && ny<g.length && g[ny][nx] !== 1) {
-                        bx = nx; by = ny; g[by][bx] = 2;
-                        if(portals) {
-                            if(bx===portals.A.x && by===portals.A.y) { bx=portals.B.x; by=portals.B.y; g[by][bx]=2; tps++; }
-                            else if(bx===portals.B.x && by===portals.B.y) { bx=portals.A.x; by=portals.A.y; g[by][bx]=2; tps++; }
-                        }
-                    } else break;
-                }
-            }
-            return { valid: !g.some(row => row.includes(0)), teleports: tps };
-        }
-
-        /* 种子化生成引擎 */
-        function generateLevel() {
-            usedSolution = false; 
-            const size = CONFIG.GRID_SIZE; const ATTEMPTS = 120;
-            seedPRNG(gameSeedCode); // 注入种子
-            let generatedMaps = [];
+        // 绘制辅助网格坐标系
+        function drawGrid() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
             
-            for (let a = 0; a < ATTEMPTS; a++) {
-                let tempGrid = Array.from({ length: size }, () => Array(size).fill(1));
-                let protectedWalls = Array.from({ length: size }, () => Array(size).fill(false));
-                let tempSolution = []; let tempPortals = null; let isSplit = false;
-                
-                // 【核心修复】：如果开启了传送门开关，100%强制在生成环节尝试放置传送门
-                if (CONFIG.ALLOW_PORTALS) {
-                    // 物理分割仅在精英及以上难度出现
-                    isSplit = (CONFIG.TARGET_PERCENTILE >= 0.8) && (randomFloat() < 0.45);
-                    
-                    if (isSplit) {
-                        let isV = randomFloat() < 0.5; let sLine = Math.floor(size/2) + (randomFloat()<0.5?-1:1);
-                        if (isV) { for(let i=0; i<size; i++) protectedWalls[i][sLine]=true; tempPortals = { A: {x:Math.floor(randomFloat()*sLine), y:Math.floor(randomFloat()*size), color: '#f97316'}, B: {x:sLine+1+Math.floor(randomFloat()*(size-sLine-1)), y:Math.floor(randomFloat()*size), color: '#0ea5e9'} }; }
-                        else { for(let i=0; i<size; i++) protectedWalls[sLine][i]=true; tempPortals = { A: {x:Math.floor(randomFloat()*size), y:Math.floor(randomFloat()*sLine), color: '#f97316'}, B: {x:Math.floor(randomFloat()*size), y:sLine+1+Math.floor(randomFloat()*(size-sLine-1)), color: '#0ea5e9'} }; }
-                    } else {
-                        let ax = Math.floor(randomFloat()*size), ay = Math.floor(randomFloat()*size), bx = Math.floor(randomFloat()*size), by = Math.floor(randomFloat()*size);
-                        let lp=0; while(Math.abs(ax-bx)+Math.abs(ay-by)<4) { lp++; if(lp>30)break; bx=Math.floor(randomFloat()*size); by=Math.floor(randomFloat()*size); }
-                        tempPortals = { A: {x:ax,y:ay,color:'#f97316'}, B: {x:bx,y:by,color:'#0ea5e9'} };
+            // 十字准星
+            ctx.beginPath();
+            ctx.moveTo(width / 2, 0);
+            ctx.lineTo(width / 2, height);
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+
+            // 提示文字
+            if (state === 'WAITING' && allPaths.length === 0 && currentPath.length === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '24px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('在画板中按住鼠标/手指开始绘制图案', width / 2, height / 2 - 20);
+            }
+        }
+
+        // 获取鼠标或触摸在画布内的准确逻辑坐标 (0 - 800)
+        function getPos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX = evt.clientX;
+            let clientY = evt.clientY;
+            
+            if (evt.touches && evt.touches.length > 0) {
+                clientX = evt.touches[0].clientX;
+                clientY = evt.touches[0].clientY;
+            }
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        // --- 画图事件监听 ---
+        function startDrawing(e) {
+            if (state === 'ANIMATING') return;
+            e.preventDefault();
+            isDrawing = true;
+            state = 'DRAWING';
+            currentPath = [];
+            
+            const pos = getPos(e);
+            // 转换为以画布中心为原点的坐标
+            addPoint(pos.x - width/2, pos.y - height/2);
+            
+            drawGrid();
+            drawAllUserPaths();
+        }
+
+        function drawMove(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            
+            const pos = getPos(e);
+            addPoint(pos.x - width/2, pos.y - height/2);
+
+            // 实时绘制用户笔迹
+            drawGrid();
+            drawAllUserPaths();
+        }
+
+        function endDrawing(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            isDrawing = false;
+            // 只有点数足够多才视为有效笔画
+            if (currentPath.length > 2) {
+                allPaths.push(currentPath);
+            }
+            currentPath = [];
+            state = 'WAITING';
+        }
+
+        // 绘制所有的用户笔迹
+        function drawAllUserPaths() {
+            ctx.strokeStyle = '#eab308'; // 黄色笔迹
+            ctx.lineWidth = 3;
+            
+            // 画已完成的笔画
+            for (let path of allPaths) {
+                ctx.beginPath();
+                for (let i = 0; i < path.length; i++) {
+                    const rx = path[i].x + width/2;
+                    const ry = path[i].y + height/2;
+                    if (i === 0) ctx.moveTo(rx, ry);
+                    else ctx.lineTo(rx, ry);
+                }
+                ctx.stroke();
+            }
+            
+            // 画当前正在画的笔画
+            if (currentPath.length > 0) {
+                ctx.beginPath();
+                for (let i = 0; i < currentPath.length; i++) {
+                    const rx = currentPath[i].x + width/2;
+                    const ry = currentPath[i].y + height/2;
+                    if (i === 0) ctx.moveTo(rx, ry);
+                    else ctx.lineTo(rx, ry);
+                }
+                ctx.stroke();
+            }
+        }
+
+        // 添加点（通过距离阈值来平滑输入并保证点分布均匀）
+        function addPoint(x, y) {
+            if (currentPath.length > 0) {
+                const last = currentPath[currentPath.length - 1];
+                const dist = Math.hypot(x - last.x, y - last.y);
+                // 距离过大时进行线性插值，保证取样点密集度一致，有利于傅里叶变换的准确性
+                if (dist > 4) {
+                    const steps = Math.ceil(dist / 4);
+                    for (let i = 1; i <= steps; i++) {
+                        currentPath.push({
+                            x: last.x + (x - last.x) * (i / steps),
+                            y: last.y + (y - last.y) * (i / steps)
+                        });
                     }
-                    if(tempPortals){ tempGrid[tempPortals.A.y][tempPortals.A.x] = 0; tempGrid[tempPortals.B.y][tempPortals.B.x] = 0; }
+                } else if (dist > 1) {
+                    currentPath.push({ x, y });
                 }
+            } else {
+                currentPath.push({ x, y });
+            }
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', drawMove);
+        canvas.addEventListener('mouseup', endDrawing);
+        canvas.addEventListener('mouseleave', endDrawing);
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        canvas.addEventListener('touchmove', drawMove, {passive: false});
+        canvas.addEventListener('touchend', endDrawing);
+
+        // --- 离散傅里叶变换 (DFT) ---
+        // 将坐标作为复数 z = x + iy 处理
+        function dftComplex(originalPath) {
+            // 【核心修正】：解决开放笔画乱飞的问题 (Gibbs Phenomenon)
+            // 傅里叶级数默认所有曲线是首尾相连的周期图形。如果用户画了一条线，头尾不连，
+            // 生成的动画会有一条粗暴的跨越屏幕的直线把头尾连起来，导致画面变成一团乱麻。
+            // 解决方案：检测如果不闭合，就在底层数据中让笔画“原路返回”折返回起点，强行造出一个平滑的闭合回路。
+            let path = [...originalPath];
+            if (originalPath.length > 2) {
+                const first = originalPath[0];
+                const last = originalPath[originalPath.length - 1];
+                const dist = Math.hypot(first.x - last.x, first.y - last.y);
                 
-                let sx, sy, lps=0; do { lps++; if(lps>50)break; sx=Math.floor(randomFloat()*size); sy=Math.floor(randomFloat()*size); } while(protectedWalls[sy]?.[sx] || (tempPortals && ((sx===tempPortals.A.x&&sy===tempPortals.A.y)||(sx===tempPortals.B.x&&sy===tempPortals.B.y))));
-                tempGrid[sy][sx] = 0; let cx=sx, cy=sy, steps=0, intersections=0;
-                
-                let loopGen=0;
-                while (true) {
-                    loopGen++; if(loopGen>200)break;
-                    let cands = []; const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
-                    for (let dir of dirs) cands.push(...getSlideCandidates(cx,cy,dir[0],dir[1],tempGrid,protectedWalls,tempPortals,size));
-                    if (cands.length === 0) break;
-                    if (cands.length > 1) intersections++;
-                    let b = cands[Math.floor(randomFloat()*cands.length)];
-                    tempSolution.push({ dx:b.dx, dy:b.dy });
-                    for(let p of b.path) if(tempGrid[p.y]?.[p.x] === 1) tempGrid[p.y][p.x] = 0;
-                    cx = b.path[b.path.length-1].x; cy = b.path[b.path.length-1].y;
-                    if (b.wx!==-1 && protectedWalls[b.wy]) protectedWalls[b.wy][b.wx] = true;
-                    steps++;
+                // 如果首尾点距离大于15个像素，视为非闭合路径
+                if (dist > 15) {
+                    // 从倒数第二个点开始，逆序添加到数组末尾，直到第二个点
+                    for (let i = originalPath.length - 2; i > 0; i--) {
+                        path.push(originalPath[i]);
+                    }
                 }
-                
-                let val = validateMap(tempGrid, sx, sy, tempSolution, tempPortals);
-                if (!val.valid) continue;
-                if (tempGrid.flat().filter(v => v === 0).length < size * size * 0.3) continue;
-                
-                let score = calculateBalancedDifficulty(tempGrid, steps, intersections, tempPortals!==null, isSplit, CONFIG.TARGET_PERCENTILE);
-                
-                // 仅限开启传送门模式且极高难度时，才要求强制多次折跃
-                if (tempPortals && val.teleports < 2 && CONFIG.TARGET_PERCENTILE >= 1.0) score -= 100000;
-                
-                generatedMaps.push({ grid:tempGrid, sx, sy, score:score, solution:tempSolution, portals:tempPortals, isSplit });
-            }
-            
-            if(generatedMaps.length === 0) {
-                gameSeedCode++; generateLevel(); return; 
             }
 
-            generatedMaps.sort((a,b) => a.score - b.score);
-            let target = Math.floor(generatedMaps.length * CONFIG.TARGET_PERCENTILE) - 1;
-            if (target < 0) target = 0;
-            let m = generatedMaps[target];
-            
-            grid = m.grid; startPos = {x:m.sx, y:m.sy}; ball = {x:m.sx, y:m.sy}; currentPortals = m.portals;
-            currentMapScore = m.score; currentSolution = m.solution;
-            maxSteps = Math.floor(currentSolution.length * (1.2 + (0.3*(1-CONFIG.TARGET_PERCENTILE))) + 4);
-            currentSteps = 0; 
-            
-            if (diffDisplay) diffDisplay.innerText = currentMapScore.toLocaleString();
-            
-            let themeKey = CONFIG.TARGET_PERCENTILE <= 0.5 ? 'normal' : (CONFIG.TARGET_PERCENTILE <= 0.8 ? 'elite' : 'master');
-            let diffText = themeKey === 'normal' ? '普通' : (themeKey === 'elite' ? '精英' : '宗师');
-            const theme = THEMES[themeKey]; CONFIG.COLORS = { ...theme };
-            document.getElementById('appBody').className = `${theme.BODY_BG} text-white flex items-center justify-center min-h-screen p-3 md:p-8`;
-            document.getElementById('mainTitle').className = `text-2xl md:text-3xl font-black transition-colors duration-500 ${theme.TITLE} flex items-center gap-2`;
-            let extra = []; if(currentPortals) extra.push('PORTAL'); if(m.isSplit) extra.push('SPLIT');
-            document.getElementById('mapInfoLabel').innerText = `${CONFIG.GRID_SIZE}x${CONFIG.GRID_SIZE} | ${diffText} ${extra.length>0?' | '+extra.join(' | '):''}`;
-            
-            snapVisuals(); updateStepsUI();
-        }
-
-        /* ================= 移动引擎 ================= */
-        async function moveBall(dx, dy) {
-            if (isMoving || !gameActive || isDemonstrating) return;
-            const prevGrid = grid.map(r => [...r]); const prevBall = { ...ball }; const ps = currentSteps;
-            let moved = false; isMoving = true;
-            let lp = 0; while(true) {
-                lp++; if(lp>200) break;
-                const nx = ball.x+dx, ny = ball.y+dy;
-                if(nx>=0 && nx<CONFIG.GRID_SIZE && ny>=0 && ny<CONFIG.GRID_SIZE && grid[ny]?.[nx] !== 1) {
-                    ball.x=nx; ball.y=ny; if(grid[ball.y]) grid[ball.y][ball.x]=2; moved=true;
-                    let tp = checkPortal(ball.x, ball.y);
-                    if(tp) { ball.x=tp.x; ball.y=tp.y; if(grid[ball.y]) grid[ball.y][ball.x]=2; vBall.x=ball.x; vBall.y=ball.y; trails=[]; }
-                    await new Promise(r => setTimeout(r, Math.max(8, 25-CONFIG.GRID_SIZE)));
-                } else break;
-            }
-            if(moved) {
-                if(dx!==0){vBall.sx=0.6; vBall.sy=1.3;} else {vBall.sx=1.3; vBall.sy=0.6;}
-                history.push({ grid:prevGrid, ball:prevBall, steps:ps }); currentSteps++; updateStepsUI();
-                modifyScore(10); 
-                if(!grid.some(row => row.includes(0))) { 
-                    gameActive=false; 
-                    let finalReward = usedSolution ? Math.floor(currentMapScore * 0.5) : currentMapScore;
-                    modifyScore(finalReward); 
-                    document.getElementById('winScore').innerText = '+' + finalReward.toLocaleString(); 
-                    setTimeout(()=> winOverlay.classList.remove('hidden'), 400); 
-                } else if(currentSteps >= maxSteps) { gameActive=false; setTimeout(()=> failOverlay.classList.remove('hidden'), 300); }
-            }
-            isMoving = false;
-        }
-
-        function checkPortal(x,y) { if(!currentPortals) return null; if(x===currentPortals.A.x&&y===currentPortals.A.y) return currentPortals.B; if(x===currentPortals.B.x&&y===currentPortals.B.y) return currentPortals.A; return null; }
-        function handleDpad(dx,dy) { if(isDemonstrating) exitDemo(); moveBall(dx,dy); }
-
-        function showSolution() {
-            if(isMoving || isDemonstrating || !gameActive) return;
-            usedSolution = true;
-            isDemonstrating = true; failOverlay.classList.add('hidden');
-            standardButtons.classList.add('opacity-0');
-            setTimeout(() => {
-                standardButtons.classList.add('hidden');
-                demoControls.classList.remove('hidden');
-                demoControls.classList.add('flex');
-            }, 300);
-            demoSavedState = { grid:grid.map(r=>[...r]), ball:{...ball}, history:[...history], steps:currentSteps };
-            demoFrames = []; let dG = grid.map(r=>r.map(v=>v===2?0:v)); let dB = {...startPos}; dG[dB.y][dB.x]=2;
-            demoFrames.push({ grid:dG.map(r=>[...r]), ball:{...dB}, isStop:true, dir:{dx:0,dy:0}, tp:false, step:0 });
-            for(let i=0; i<currentSolution.length; i++){
-                let move = currentSolution[i]; let lp=0;
-                while(true){
-                    lp++; if(lp>200)break;
-                    let nx=dB.x+move.dx, ny=dB.y+move.dy;
-                    if(nx>=0&&nx<CONFIG.GRID_SIZE&&ny>=0&&ny<CONFIG.GRID_SIZE&&dG[ny]?.[nx]!==1){
-                        dB.x=nx; dB.y=ny; dG[dB.y][dB.x]=2;
-                        let jTp=false, target=checkPortal(dB.x,dB.y); if(target){ dB.x=target.x; dB.y=target.y; dG[dB.y][dB.x]=2; jTp=true; }
-                        demoFrames.push({ grid:dG.map(r=>[...r]), ball:{...dB}, isStop:false, dir:move, tp:jTp, step:i+1 });
-                    } else break;
+            const X = [];
+            const N = path.length;
+            for (let k = 0; k < N; k++) {
+                let re = 0;
+                let im = 0;
+                for (let n = 0; n < N; n++) {
+                    const phi = (2 * Math.PI * k * n) / N;
+                    // z[n] * exp(-i * phi) = (x + iy) * (cos(phi) - i*sin(phi))
+                    re += path[n].x * Math.cos(phi) + path[n].y * Math.sin(phi);
+                    im += path[n].y * Math.cos(phi) - path[n].x * Math.sin(phi);
                 }
-                demoFrames[demoFrames.length-1].isStop = true;
+                re /= N;
+                im /= N;
+
+                // 频率映射：将后半段的高频映射为负频率以保证绘制顺滑
+                let freq = k > N / 2 ? k - N : k;
+                let amp = Math.sqrt(re * re + im * im);
+                let phase = Math.atan2(im, re);
+                
+                X.push({ re, im, freq, amp, phase });
             }
-            document.getElementById('demoScrubber').max = demoFrames.length - 1; demoCurrentFrame = 0; demoIsPlaying = true; renderDemoFrame(); playDemoLoop();
+            // 按照圆的半径（振幅）从大到小排序，确保先画大圆
+            return X.sort((a, b) => b.amp - a.amp);
         }
 
-        async function playDemoLoop() {
-            while (isDemonstrating) {
-                if (demoIsPlaying && demoCurrentFrame < demoFrames.length - 1) { demoCurrentFrame++; renderDemoFrame(); let delay = demoFrames[demoCurrentFrame].isStop ? 600 : 45; await new Promise(r => setTimeout(r, delay / demoSpeedMultiplier)); }
-                else if (demoIsPlaying) { demoIsPlaying = false; document.getElementById('demoPlayBtn').innerText = '▶️'; }
-                else await new Promise(r => setTimeout(r, 100));
-            }
-        }
+        // --- 生成公式展示 ---
+        function generateFormula(fourierArray) {
+            if (!fourierArray || fourierArray.length === 0) return;
+            
+            // 为了避免公式过长，多笔画时我们只展示第一笔画的公式作为代表
+            let fourier = fourierArray[0];
+            let html = '<span class="text-slate-400 text-sm block mb-1">仅展示第一条笔画的展开方程</span>f_1(t) = ';
+            
+            // 提取最前面的8项展示
+            let numTerms = Math.min(fourier.length, 8);
+            let terms = [];
+            
+            for (let i = 0; i < numTerms; i++) {
+                let f = fourier[i];
+                if (f.amp < 0.1) continue; // 忽略太小的项
+                
+                let A = f.amp.toFixed(1);
+                let k = f.freq;
+                let phaseSign = f.phase >= 0 ? '+' : '-';
+                let phaseAbs = Math.abs(f.phase).toFixed(2);
 
-        function renderDemoFrame() {
-            const f = demoFrames[demoCurrentFrame]; if(!f) return; grid = f.grid; ball = f.ball;
-            document.getElementById('demoScrubber').value = demoCurrentFrame; document.getElementById('demoStepLabel').innerText = `${f.step} / ${currentSolution.length}`;
-            if(f.tp){ vBall.x=ball.x; vBall.y=ball.y; trails=[]; }
-            else if(f.isStop && demoCurrentFrame>0){ if(f.dir.dx!==0){vBall.sx=0.6; vBall.sy=1.3;} else {vBall.sx=1.3; vBall.sy=0.6;} }
-        }
-
-        function exitDemo() { 
-            isDemonstrating = false; 
-            demoControls.classList.add('hidden'); demoControls.classList.remove('flex'); 
-            standardButtons.classList.remove('hidden'); 
-            setTimeout(() => standardButtons.classList.remove('opacity-0'), 50);
-            if (demoSavedState) { grid=demoSavedState.grid; ball=demoSavedState.ball; history=demoSavedState.history; currentSteps=demoSavedState.steps; updateStepsUI(); gameActive=true; snapVisuals(); demoSavedState=null; } 
-        }
-
-        function initCanvas() { const c = canvas.parentElement; canvas.width=c.clientWidth; canvas.height=c.clientWidth; if(!renderLoopId) renderLoopId=requestAnimationFrame(renderLoop); }
-        function drawPortal(ctx,x,y,ts,t,color) { ctx.save(); ctx.translate(x*ts+ts/2, y*ts+ts/2); ctx.rotate(t); ctx.shadowBlur=ts*0.4; ctx.shadowColor=color; ctx.beginPath(); ctx.arc(0,0,ts*0.28,0,Math.PI*2); ctx.fillStyle='#0f172a'; ctx.fill(); ctx.lineWidth=ts*0.1; ctx.strokeStyle=color; ctx.beginPath(); ctx.arc(0,0,ts*0.28,0,Math.PI*2); ctx.stroke(); ctx.rotate(-t * 2); ctx.setLineDash([ts*0.1, ts*0.15]); ctx.beginPath(); ctx.arc(0,0,ts*0.18,0,Math.PI*2); ctx.stroke(); ctx.restore(); }
-        
-        function renderLoop() {
-            renderLoopId = requestAnimationFrame(renderLoop); if(!grid || grid.length===0) return;
-            vBall.x += (ball.x-vBall.x)*0.4; vBall.y += (ball.y-vBall.y)*0.4;
-            const sp=0.35, dp=0.65; vBall.vsx += (1-vBall.sx)*sp; vBall.vsx*=dp; vBall.sx+=vBall.vsx; vBall.vsy += (1-vBall.sy)*sp; vBall.vsy*=dp; vBall.sy+=vBall.vsy;
-            if(Math.abs(vBall.x-ball.x)>0.01 || Math.abs(vBall.y-ball.y)>0.01) trails.push({x:vBall.x, y:vBall.y, life:1.0});
-            for(let i=trails.length-1; i>=0; i--){ trails[i].life-=0.1; if(trails[i].life<=0) trails.splice(i,1); }
-            ctx.clearRect(0,0,canvas.width,canvas.height); const ts = canvas.width/CONFIG.GRID_SIZE;
-            for(let y=0; y<CONFIG.GRID_SIZE; y++){
-                for(let x=0; x<CONFIG.GRID_SIZE; x++){
-                    const t = grid[y]?.[x]; if(t===1){ ctx.fillStyle=CONFIG.COLORS.WALL; ctx.fillRect(x*ts,y*ts,ts,ts); ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1.5; ctx.strokeRect(x*ts+2,y*ts+2,ts-4,ts-4); }
-                    else { ctx.fillStyle=CONFIG.COLORS.BG; ctx.fillRect(x*ts,y*ts,ts,ts); if(t===2){ ctx.fillStyle=CONFIG.COLORS.FILLED; const p=ts*0.06; ctx.beginPath(); 
-                        const rx=x*ts+p, ry=y*ts+p, rw=ts-p*2, rh=ts-p*2, rd=ts*0.18; 
-                        ctx.moveTo(rx+rd, ry); ctx.arcTo(rx+rw, ry, rx+rw, ry+rh, rd); ctx.arcTo(rx+rw, ry+rh, rx, ry+rh, rd); ctx.arcTo(rx, ry+rh, rx, ry, rd); ctx.arcTo(rx, ry, rx+rw, ry, rd); ctx.closePath();
-                        ctx.fill(); } }
-                    ctx.strokeStyle='rgba(255,255,255,0.02)'; ctx.lineWidth=0.5; ctx.strokeRect(x*ts, y*ts, ts, ts);
+                if (k === 0) {
+                    // 直流分量 (常量偏移)
+                    let sign = f.phase >= 0 ? '' : '-';
+                    terms.push(`${A}e<sup>${sign}${phaseAbs}i</sup>`);
+                } else {
+                    let kt = k === 1 ? 't' : (k === -1 ? '-t' : `${k}t`);
+                    terms.push(`${A}e<sup>i(${kt} ${phaseSign} ${phaseAbs})</sup>`);
                 }
             }
             
-            // 绘制起点信标
-            ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)'; ctx.lineWidth = ts*0.05; ctx.setLineDash([ts*0.1, ts*0.1]);
-            ctx.strokeRect(startPos.x*ts + ts*0.1, startPos.y*ts + ts*0.1, ts*0.8, ts*0.8); ctx.setLineDash([]);
+            html += terms.join(' + ');
+            if (fourier.length > numTerms) {
+                html += ' + \\dots';
+            }
+            formulaContent.innerHTML = html;
+            formulaContainer.classList.remove('hidden');
+        }
+
+        // --- 按钮事件逻辑 ---
+        btnClear.addEventListener('click', () => {
+            state = 'WAITING';
+            allPaths = [];
+            currentPath = [];
+            allPathTraces = [];
+            allFourierData = [];
+            time = 0;
+            animControls.classList.add('hidden');
+            formulaContainer.classList.add('hidden');
+            drawGrid();
+        });
+
+        btnAnimate.addEventListener('click', () => {
+            if (allPaths.length === 0 && currentPath.length < 2) {
+                alert("请先在画板中随意画一点图案！");
+                return;
+            }
+            // 如果刚才刚好画完一笔，但在画布外松开导致没推入数组，做个兜底
+            if (currentPath.length > 2) {
+                allPaths.push(currentPath);
+                currentPath = [];
+            }
+
+            // 计算所有笔画的傅里叶系数
+            allFourierData = allPaths.map(path => dftComplex(path));
             
-            if(currentPortals){ const pt=performance.now()/300; drawPortal(ctx,currentPortals.A.x,currentPortals.A.y,ts,pt,currentPortals.A.color); drawPortal(ctx,currentPortals.B.x,currentPortals.B.y,ts,-pt,currentPortals.B.color); }
-            ctx.save(); for (let t of trails){ ctx.globalAlpha=t.life*0.4; ctx.fillStyle=CONFIG.COLORS.BALL; ctx.beginPath(); ctx.arc(t.x*ts+ts/2, t.y*ts+ts/2, ts*0.32*t.life,0,Math.PI*2); ctx.fill(); } ctx.restore();
-            const bx=vBall.x*ts+ts/2, by=vBall.y*ts+ts/2; ctx.save(); ctx.translate(bx,by); ctx.scale(Math.max(0.1,vBall.sx), Math.max(0.1,vBall.sy)); ctx.shadowBlur=ts*0.3; ctx.shadowColor=CONFIG.COLORS.BALL; ctx.fillStyle=CONFIG.COLORS.BALL; ctx.beginPath(); ctx.arc(0,0,ts*0.35,0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(-ts*0.12,-ts*0.12,ts*0.08,0,Math.PI*2); ctx.fill(); ctx.restore();
+            // 找到所有笔画中最长的节点数，用于设置滑动条和统一时间步长
+            let maxNodes = Math.max(...allFourierData.map(f => f.length));
+
+            // 初始化动画参数
+            state = 'ANIMATING';
+            time = 0;
+            allPathTraces = allPaths.map(() => []);
+            // 基于最大路径长度设定平滑绘制的时间步长
+            dt = (2 * Math.PI) / maxNodes;
+
+            // 设置滑块
+            sliderCircles.max = maxNodes;
+            sliderCircles.value = maxNodes;
+            valCircles.innerText = sliderCircles.value;
+            valSpeed.innerText = sliderSpeed.value + 'x';
+            animControls.classList.remove('hidden');
+
+            generateFormula(allFourierData);
+        });
+
+        // 监听滑块变化
+        sliderCircles.addEventListener('input', (e) => {
+            valCircles.innerText = e.target.value;
+            allPathTraces = allPaths.map(() => []); // 改变圆的数量后，重新积累所有轨迹
+        });
+        sliderSpeed.addEventListener('input', (e) => {
+            valSpeed.innerText = parseFloat(e.target.value).toFixed(1) + 'x';
+        });
+
+        // --- 核心渲染与动画循环 ---
+        function renderAnimation() {
+            if (state !== 'ANIMATING') {
+                requestAnimationFrame(renderAnimation);
+                return;
+            }
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, width, height);
+
+            let maxCirclesVal = parseInt(sliderCircles.value);
+            let currentSpeed = parseFloat(sliderSpeed.value);
+
+            // 同时绘制所有笔画的傅里叶本轮
+            for (let pIdx = 0; pIdx < allFourierData.length; pIdx++) {
+                let fourierData = allFourierData[pIdx];
+                // 当前笔画的项数可能比滑块设定的最大项数少
+                let maxCircles = Math.min(maxCirclesVal, fourierData.length);
+                let pathTrace = allPathTraces[pIdx];
+
+                let x = width / 2;
+                let y = height / 2;
+
+                // 绘制本轮 (Epicycles)
+                for (let i = 0; i < maxCircles; i++) {
+                    let prevx = x;
+                    let prevy = y;
+
+                    let freq = fourierData[i].freq;
+                    let radius = fourierData[i].amp;
+                    let phase = fourierData[i].phase;
+
+                    // 核心：复数指数旋转
+                    x += radius * Math.cos(freq * time + phase);
+                    y += radius * Math.sin(freq * time + phase);
+
+                    // 多笔画时，为了避免圆圈过于密集刺眼，降低圆和连线的透明度
+                    let alpha = allFourierData.length > 1 ? 0.05 : 0.15;
+                    let lineAlpha = allFourierData.length > 1 ? 0.2 : 0.6;
+
+                    // 画圆
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.lineWidth = 1;
+                    ctx.arc(prevx, prevy, radius, 0, 2 * Math.PI);
+                    ctx.stroke();
+
+                    // 画连接圆心的线
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(103, 232, 249, ${lineAlpha})`; // cyan-300 色调
+                    ctx.moveTo(prevx, prevy);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                }
+
+                // 记录最后一个圆上的点，存入当前笔画轨迹
+                pathTrace.unshift({ x, y });
+
+                // 限制轨迹长度，刚好保留一整圈(2π)的轨迹
+                let targetLength = Math.max(
+                    Math.floor(fourierData.length / currentSpeed), 
+                    Math.floor((2 * Math.PI) / (dt * currentSpeed))
+                );
+                
+                if (pathTrace.length > targetLength) {
+                    pathTrace.pop();
+                }
+
+                // 绘制生成的轨迹线
+                ctx.beginPath();
+                ctx.strokeStyle = '#eab308'; // 发光的黄色
+                ctx.lineWidth = 3;
+                
+                // 为了性能和避免画面太杂乱，只在笔画较少时开启发光效果
+                if (allFourierData.length <= 3) {
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = 'rgba(234, 179, 8, 0.8)';
+                }
+                
+                for (let i = 0; i < pathTrace.length; i++) {
+                    if (i === 0) ctx.moveTo(pathTrace[i].x, pathTrace[i].y);
+                    else ctx.lineTo(pathTrace[i].x, pathTrace[i].y);
+                }
+                ctx.stroke();
+                
+                // 清除发光状态以免影响其他笔画绘制
+                ctx.shadowBlur = 0; 
+            }
+
+            // 增加时间步
+            time += dt * currentSpeed;
+
+            // 无缝循环动画时间
+            if (time > 2 * Math.PI) {
+                time -= 2 * Math.PI;
+            }
+
+            requestAnimationFrame(renderAnimation);
         }
 
-        document.getElementById('demoScrubber').addEventListener('input', function() { demoIsPlaying=false; document.getElementById('demoPlayBtn').innerText='▶️'; demoCurrentFrame=parseInt(this.value); renderDemoFrame(); snapVisuals(); });
-        document.getElementById('demoPlayBtn').addEventListener('click', function() { if(demoCurrentFrame>=demoFrames.length-1) demoCurrentFrame=0; demoIsPlaying=!demoIsPlaying; this.innerText=demoIsPlaying?'⏸️':'▶️'; });
-        document.getElementById('demoSpeedBtn').addEventListener('click', function() { demoSpeedMultiplier = (demoSpeedMultiplier>=3.0)?0.5:(demoSpeedMultiplier===1.0?2.0:(demoSpeedMultiplier===2.0?3.0:1.0)); this.innerText = demoSpeedMultiplier+'x'; });
-        window.addEventListener('keydown', e => { if (isDemonstrating) return; if (e.key.includes('Arrow')) e.preventDefault(); if (e.key === 'ArrowUp') moveBall(0, -1); if (e.key === 'ArrowDown') moveBall(0, 1); if (e.key === 'ArrowLeft') moveBall(-1, 0); if (e.key === 'ArrowRight') moveBall(1, 0); });
-        canvas.addEventListener('touchstart', e => { if (isDemonstrating) return; tX=e.touches[0].clientX; tY=e.touches[0].clientY; e.preventDefault(); }, { passive: false });
-        canvas.addEventListener('touchend', e => { if (isDemonstrating || !gameActive) return; const dx=e.changedTouches[0].clientX-tX, dy=e.changedTouches[0].clientY-tY; if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) { if (Math.abs(dx) > Math.abs(dy)) moveBall(dx>0?1:-1, 0); else moveBall(0, dy>0?1:-1); } });
-        document.getElementById('undoBtn').onclick = () => { if(gameActive && !isDemonstrating && history.length>0){ modifyScore(-Math.floor(currentMapScore * 0.03)); const l=history.pop(); grid=l.grid; ball={...l.ball}; currentSteps=l.steps; updateStepsUI(); snapVisuals(); } };
-        document.getElementById('resetBtn').onclick = () => { if(!isDemonstrating){ modifyScore(-Math.floor(currentMapScore * 0.08)); grid=grid.map(r=>r.map(v=>v===2?0:v)); ball={...startPos}; if(grid[ball.y]) grid[ball.y][ball.x]=2; history=[]; currentSteps=0; updateStepsUI(); gameActive=true; snapVisuals(); } };
-        function handleNextLevel() { winOverlay.classList.add('hidden'); initGame(true); }
-        function handleFailUndo() { failOverlay.classList.add('hidden'); gameActive = true; document.getElementById('undoBtn').click(); }
-        function handleFailReset() { failOverlay.classList.add('hidden'); document.getElementById('resetBtn').click(); }
-        
-        function initGame(newSeed = true) { 
-            if(newSeed) gameSeedCode = Math.floor(Math.random() * 999999);
-            isDemonstrating=false; gameActive=true; history=[]; failOverlay.classList.add('hidden'); demoControls.classList.add('hidden'); demoControls.classList.remove('flex'); standardButtons.classList.remove('hidden', 'opacity-0'); generateLevel(); initCanvas(); 
-        }
+        // 初始化
+        drawGrid();
+        renderAnimation();
 
-        window.onload = () => {
-            const scoreEl = document.getElementById('total-score');
-            if (scoreEl) scoreEl.innerText = totalScore.toLocaleString();
-            initGame(true);
-        }; 
-        window.onresize = initCanvas;
     </script>
 </body>
 </html>
