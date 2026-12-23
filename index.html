@@ -1,523 +1,522 @@
 <!DOCTYPE html>
-<html lang="zh">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>傅里叶绘图器</title>
-    <!-- 引入 Tailwind CSS 库 -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background-color: #0f172a;
-            color: #f8fafc;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        }
-        #canvas-container {
-            position: relative;
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-            border-radius: 0.5rem;
-            overflow: hidden;
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: auto;
-            aspect-ratio: 1 / 1;
-            background: #1e293b;
-            cursor: crosshair;
-            touch-action: none; /* 防止在手机上绘制时屏幕滚动 */
-        }
-        /* 自定义滑块样式 */
-        input[type=range] {
-            accent-color: #06b6d4;
-        }
-        /* 数学公式使用等宽字体并增加发光效果 */
-        .math-formula {
-            font-family: 'Courier New', Courier, monospace;
-            text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col items-center py-10 px-4">
-    
-    <!-- 标题和说明 -->
-    <div class="text-center mb-6">
-        <h1 class="text-4xl font-bold mb-3 text-cyan-400 tracking-wide">傅里叶绘图器</h1>
-        <p class="text-slate-400 max-w-2xl mx-auto text-sm md:text-base">
-            在下方自由绘制任意多笔图案。点击“生成傅里叶动画”，程序将计算离散傅里叶变换并用旋转的圆重构它。<br>
-            <span class="text-emerald-400 font-semibold"></span>
-        </p>
-    </div>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>主页 - 块跑者工作室</title>
 
-    <!-- 控制面板 -->
-    <div class="flex flex-wrap gap-4 mb-6 justify-center w-full max-w-3xl">
-        <button id="btn-clear" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-white font-medium transition duration-200 flex-1 sm:flex-none">
-            清空 / 重新绘制
-        </button>
-        <button id="btn-animate" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white font-medium transition duration-200 shadow-[0_0_15px_rgba(6,182,212,0.4)] flex-1 sm:flex-none">
-            生成傅里叶动画
-        </button>
-    </div>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
 
-    <!-- 动画参数调节面板 (计算后显示) -->
-    <div id="controls-anim" class="w-full max-w-3xl bg-slate-800/80 p-5 rounded-xl mb-6 hidden border border-slate-700 backdrop-blur-sm">
-        <div class="flex flex-col md:flex-row gap-6">
-            <div class="flex-1 space-y-2">
-                <div class="flex justify-between">
-                    <label class="text-sm text-slate-300">使用的圆数量 (最大还原精度)</label>
-                    <span id="val-circles" class="text-cyan-400 font-mono text-sm"></span>
-                </div>
-                <input type="range" id="slider-circles" min="1" max="100" value="100" class="w-full">
+            :root {
+                --background-color: rgb(240, 240, 240);
+                --background-rgba: rgba(100, 100, 100, 0.5);
+                --theme-color-dark: rgb(31, 107, 32);
+                --theme-color: rgb(52, 178, 54);
+                --theme-color-midlight: rgb(87, 216, 90);
+                --theme-color-light: rgb(174, 235, 175);
+                --text-color: rgb(10, 10, 10);
+                --hero-text-color: rgb(255, 255, 255);
+                --map-card-color: rgb(240, 240, 240);
+                --map-card-border-color: rgb(100, 100, 100);
+                --map-card-description-color: rgb(10, 10, 10);
+                --tag-text-color: rgb(255, 255, 255);
+            }
+
+            body {
+                color: var(--text-color);
+                background-color: var(--background-color);
+                font-family: Tahoma;
+            }
+
+            .blank {
+                height: 600px;
+            }
+
+            .navbar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                z-index: 1000;
+
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: linear-gradient(to bottom, rgba(255, 255, 255, 1), rgba(255, 255, 255, 1));
+                backdrop-filter: blur(8px);
+                padding: 8px;
+
+                border-bottom: 3px solid var(--border-color);
+            }
+
+            .logo {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+            }
+
+            .logo a img {
+                height: 40px;
+                padding-left: 20px;
+            }
+
+            .logo a {
+                font-size: 20px;
+                font-weight: bold;
+                color: var(--text-color);
+                transition: color 0.3s ease;
+                text-decoration: none;
+            }
+
+            .logo a::after {
+                content: '';
+                display: block;
+                width: 0;
+                height: 2px;
+                background: var(--theme-color);
+                transition: width .3s;
+            }
+
+            .logo a:hover::after {
+                width: 100%;
+            }
+
+            .logo a:hover {
+                color: var(--theme-color);
+            }
+
+            .nav-links {
+                list-style: none;
+                display: flex;
+                gap: 30px;
+                padding-right: 20px;
+            }
+
+            .nav-links li a {
+                text-decoration: none;
+                color: var(--text-color);
+                font-size: 18px;
+                font-weight: bold;
+                transition: color 0.3s ease;
+                text-decoration: none;
+            }
+
+            .nav-links li a::after {
+                content: '';
+                display: block;
+                width: 0;
+                height: 2px;
+                background: var(--theme-color);
+                transition: width .3s;
+            }
+
+            .nav-links li a:hover::after {
+                width: 100%;
+            }
+
+            .nav-links li a:hover {
+                color: var(--theme-color);
+            }
+
+            .hero{
+                width: 100%;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: flex-start;
+
+                background:
+                    linear-gradient(to top, var(--background-color) 0%, transparent 20%),
+                    linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),   
+                    url("images/klue.jpg");
+
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                gap: 15px;
+            }
+
+            .hero h1 {
+                font-size: 70px;
+                font-weight: 1000;
+                color: var(--hero-text-color);
+                margin-left: 8%;
+            }
+            
+            .hero p {
+                font-size: 24px;
+                font-weight: 1000;
+                color: var(--hero-text-color);
+                margin-left: 8%;
+                width: 50%;
+            }
+
+            .recent-maps {
+                display: flex;
+                flex-direction: column;
+                padding-left: 6%;
+                padding-right: 6%;
+                margin-top: 60px;
+                gap: 16px;
+            }
+
+            .recent-maps > h1 {
+                text-align: center;
+                font-size: 36px;
+                font-weight: 900;
+                color: var(--text-color);
+            }
+
+            .map-card-container {
+                display: flex;
+                flex-direction: row;
+                gap: 24px;
+                padding: 8px;
+                flex-wrap: wrap;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .map-card {
+                background-color: var(--map-card-color);
+                border-radius: 12px;
+                height: 440px;
+                padding: 10px;
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+                cursor: pointer;
+                flex: 0 0 260px;
+                border: 3px solid var(--map-card-border-color);
+            }
+            
+            .map-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 5px 12px rgba(0,0,0,0.4);
+            }
+
+            .map-card img {
+                width: 100%;
+                height: 50%;
+                object-fit: cover;
+                border-radius: 12px;
+            }
+
+            .map-description {
+                padding: 8px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .map-tags {
+                display: flex;
+                flex-direction: row;
+                justify-content: left;
+                align-items:end;
+                gap: 4px;
+            }
+
+            .map-description h3 {
+                text-align: left;
+                font-size: 24px;
+                color: var(--map-card-description-color);
+                font-weight: bold;
+            }
+
+            .map-description p {
+                text-align: justify;
+                font-size: 16px;
+                color: var(--map-card-description-color);
+                font-weight: 400;
+            }
+
+            .tag-box-green {
+                background-color: rgb(52, 178, 54);
+                border-radius: 6px;
+                padding: 4px 8px;
+            }
+
+            .tag-box-purple {
+                background-color: rgb(147, 51, 234);
+                border-radius: 6px;
+                padding: 4px 8px;
+            }
+
+            .tag-box-text {
+                text-align: left;
+                font-size: 14px;
+                color: var(--tag-text-color);
+                font-weight: 300;
+            }
+
+            .map-card-more {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex: 0 0 auto;
+                width: 120px;
+            }
+
+            .map-card-more a{
+                font-size: 20px;
+                font-weight: bold;
+                color: var(--text-color);
+                transition: color 0.3s ease;
+                text-decoration: none;
+            }
+
+            .map-card-more a::after {
+                content: '';
+                display: block;
+                width: 0;
+                height: 2px;
+                background: var(--theme-color);
+                transition: width .3s;
+            }
+
+            .map-card-more a:hover::after {
+                width: 100%;
+            }
+
+            .map-card-more a:hover {
+                color: var(--theme-color);
+            }
+            
+            .race {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-top: 60px;
+                margin-bottom: 20px;
+                gap: 20px;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .race h1 {
+                font-size: 36px;
+                font-weight: 900;
+                text-align: center;
+                color: var(--text-color);
+            }
+            
+            .major{
+                width: 100%;
+                height: 500px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+
+                background:
+                    linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),   
+                    url("images/klue.jpg");
+
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                gap: 12px;
+            }
+
+            .major-title {
+                font-size: 70px;
+                font-weight: 1000;
+                margin-left: 8%;
+                color: var(--hero-text-color);
+            }
+            
+            .major-intro {
+                font-size: 24px;
+                font-weight: 1000;
+                margin-left: 8%;
+                width: 50%;
+                color: var(--hero-text-color);
+            }
+
+            .major-title-2 {
+                text-align: right;
+                font-size: 70px;
+                font-weight: 1000;
+                margin-right: 8%;
+                margin-left:auto;
+                color: var(--hero-text-color);
+            }
+            
+            .major-intro-2 {
+                text-align: right;
+                font-size: 24px;
+                font-weight: 1000;
+                margin-right: 8%;
+                margin-left:auto;
+                width: 50%;
+                color: var(--hero-text-color);
+            }
+
+            .major-button {
+                display: block;
+                margin-left: 8%;
+                padding: 12px 24px;
+                margin-right: auto;
+                font-size: 20px;
+                font-weight: bolder;
+                color: var(--hero-text-color);
+                background-color: var(--theme-color);
+                border-right: 6px solid var(--theme-color-dark);
+                border-bottom: 6px solid var(--theme-color-dark);
+                border-radius: 8px;
+                cursor: pointer;
+                transition: background-color 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+            }
+
+            .major-button:hover {
+                background-color: var(--theme-color-midlight);
+                border-color: var(--theme-color);
+                transform: scale(1.05);
+            }
+
+
+        </style>
+
+    </head>
+    <body>
+
+        <nav class = "navbar">
+            <div class = "logo">
+                <a href = "main.html"><img src = "images/logo.png" alt = "CubeRunner Studio Logo"></a>
+                <a href = "main.html">块跑者工作室</a>
             </div>
-            <div class="flex-1 space-y-2">
-                <div class="flex justify-between">
-                    <label class="text-sm text-slate-300">动画绘制速度</label>
-                    <span id="val-speed" class="text-cyan-400 font-mono text-sm">1.0x</span>
+            <ul class = "nav-links">
+                <li><a href = "main.html">主页</a></li>
+                <li><a href = "#">地图</a></li>
+                <li><a href = "#">关于我们</a></li>
+                <li><a href = "#">联系方式</a></li>
+            </ul>
+
+        </nav> 
+
+        <div class = "hero">
+            <h1>欢迎来到块跑者工作室!</h1>
+            <p>我们从2021年起专注于Minecraft跑酷地图创作，现已在Java版和网易版上发布了数十张作品，拥有超百万次下载.</p>
+        </div>
+
+        <div class = "recent-maps">
+            <h1>· 热门地图 ·</h1>
+            <div class = "map-card-container">
+                <div class = "map-card">
+                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <div class = "map-description">
+                        <h3>死亡跑酷</h3>
+                        <div class = "map-tags">
+                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
+                        </div>
+                        <p>在跑酷中探索多路线场景，但是你必须在限定的时间内收集时间药水来延续生命。</p>
+                        <p>游玩时长：约10分钟</p>
+                    </div>
                 </div>
-                <input type="range" id="slider-speed" min="0.1" max="5" step="0.1" value="1" class="w-full">
+                <div class = "map-card">
+                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <div class = "map-description">
+                        <h3>蜂巢跑酷2</h3>
+                        <div class = "map-tags">
+                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
+                        </div>
+                        <p>蜂巢跑酷续作！在一座全新的巨大蜂巢中探索，体验更具创意的游戏机制与跑酷体验。</p>
+                        <p>游玩时长：约50分钟</p>
+                    </div>
+                </div>
+                <div class = "map-card">
+                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <div class = "map-description">
+                        <h3>立方跑酷</h3>
+                        <div class = "map-tags">
+                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
+                            <div class = "tag-box-purple"><h2 class = "tag-box-text">Bedrock</h2></div>
+                        </div>
+                        <p>在由16座各具特色的立方体堆叠而成的跑酷塔上完成跑酷挑战，并盘旋登顶。</p>
+                        <p>游玩时长：约30分钟</p>
+                    </div>
+                </div>
+                <div class = "map-card">
+                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <div class = "map-description">
+                        <h3>海岛跑酷</h3>
+                        <div class = "map-tags">
+                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
+                            <div class = "tag-box-purple"><h2 class = "tag-box-text">Bedrock</h2></div>
+                        </div>
+                        <p>你将到达一座覆盖满建筑物的错综复杂的海岛，探索其中的每一个角落。</p>
+                        <p>游玩时长：约40分钟</p>
+                    </div>
+                </div>
+                <div class = "map-card-more">
+                    <a href = "#">浏览更多 &rsaquo;</a>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- 主画布 -->
-    <div id="canvas-container">
-        <!-- 固定内部分辨率为 800x800，由 CSS 控制实际显示大小 -->
-        <canvas id="fourierCanvas" width="800" height="800"></canvas>
-    </div>
-
-    <!-- 傅里叶级数公式展示区 -->
-    <div id="formula-container" class="mt-8 w-full max-w-4xl bg-slate-800/50 p-6 rounded-xl text-center hidden border border-slate-700">
-        <h2 class="text-lg font-semibold mb-3 text-slate-300">复数傅里叶级数展开式 (截取前几大项)</h2>
-        <div id="formula-content" class="math-formula text-lg md:text-xl text-cyan-200 overflow-x-auto whitespace-nowrap pb-2">
-            <!-- 公式将通过 JS 生成并注入到这里 -->
+        <div class = "race">
+            <h1>· 玩家竞速 ·</h1>
         </div>
-    </div>
 
-    <script>
-        const canvas = document.getElementById('fourierCanvas');
-        const ctx = canvas.getContext('2d');
-        const width = canvas.width;
-        const height = canvas.height;
-
-        // 状态变量
-        let state = 'WAITING'; // 状态: WAITING, DRAWING, ANIMATING
-        let isDrawing = false;
+        <div class = "major">
+            <h1 class = "major-title">CubeRunner Major</h1>
+            <p class = "major-intro">网易基岩版社区跑酷赛事</p>
+            <h1 class = "major-title-2">Klue Cup</h1>
+            <p class = "major-intro-2">Java版社区跑酷赛事</p>
+            <button class = "major-button">了解更多</button>
+        </div>       
         
-        let allPaths = [];     // 存储所有笔画
-        let currentPath = [];  // 当前正在绘制的笔画
-        let allFourierData = []; // 存储计算后的多组傅里叶系数
-        let allPathTraces = [];  // 存储动画中多条轨迹
+        <div class = "blank"> 
 
-        let time = 0;          // 动画时间 t
-        let dt = 0;            // 时间步长
+        </div>
 
-        // UI 元素
-        const btnClear = document.getElementById('btn-clear');
-        const btnAnimate = document.getElementById('btn-animate');
-        const animControls = document.getElementById('controls-anim');
-        const sliderCircles = document.getElementById('slider-circles');
-        const sliderSpeed = document.getElementById('slider-speed');
-        const valCircles = document.getElementById('val-circles');
-        const valSpeed = document.getElementById('val-speed');
-        const formulaContainer = document.getElementById('formula-container');
-        const formulaContent = document.getElementById('formula-content');
 
-        // 初始化画板样式
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        <script>
+            const navbar = document.querySelector('.navbar');
+            const fadeRange = 1000;
+            const minOpacity = 0.6;
 
-        // 绘制辅助网格坐标系
-        function drawGrid() {
-            ctx.clearRect(0, 0, width, height);
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 1;
-            
-            // 十字准星
-            ctx.beginPath();
-            ctx.moveTo(width / 2, 0);
-            ctx.lineTo(width / 2, height);
-            ctx.moveTo(0, height / 2);
-            ctx.lineTo(width, height / 2);
-            ctx.stroke();
+            const welcomeMessage = document.querySelector('.hero h1');
 
-            // 提示文字
-            if (state === 'WAITING' && allPaths.length === 0 && currentPath.length === 0) {
-                ctx.fillStyle = '#64748b';
-                ctx.font = '24px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('在画板中按住鼠标/手指开始绘制图案', width / 2, height / 2 - 20);
-            }
-        }
-
-        // 获取鼠标或触摸在画布内的准确逻辑坐标 (0 - 800)
-        function getPos(evt) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            
-            let clientX = evt.clientX;
-            let clientY = evt.clientY;
-            
-            if (evt.touches && evt.touches.length > 0) {
-                clientX = evt.touches[0].clientX;
-                clientY = evt.touches[0].clientY;
+            function updateNavbarOpacity() {
+                const scrollTop = window.scrollY;
+                let opacity = 1 - (scrollTop / fadeRange);
+                opacity = Math.max(opacity, minOpacity);
+                navbar.style.background = `linear-gradient(to bottom, rgba(255, 255, 255, ${opacity}), rgba(255, 255, 255, ${opacity}))`;
             }
 
-            return {
-                x: (clientX - rect.left) * scaleX,
-                y: (clientY - rect.top) * scaleY
-            };
-        }
+            function typeWelcomeMessage() {
+                const message = "欢迎来到块跑者工作室!";
+                let index = 0;
+                const typingSpeed = 300; // milliseconds
 
-        // --- 画图事件监听 ---
-        function startDrawing(e) {
-            if (state === 'ANIMATING') return;
-            e.preventDefault();
-            isDrawing = true;
-            state = 'DRAWING';
-            currentPath = [];
-            
-            const pos = getPos(e);
-            // 转换为以画布中心为原点的坐标
-            addPoint(pos.x - width/2, pos.y - height/2);
-            
-            drawGrid();
-            drawAllUserPaths();
-        }
+                welcomeMessage.textContent = ""; // Clear the initial text
 
-        function drawMove(e) {
-            if (!isDrawing) return;
-            e.preventDefault();
-            
-            const pos = getPos(e);
-            addPoint(pos.x - width/2, pos.y - height/2);
-
-            // 实时绘制用户笔迹
-            drawGrid();
-            drawAllUserPaths();
-        }
-
-        function endDrawing(e) {
-            if (!isDrawing) return;
-            e.preventDefault();
-            isDrawing = false;
-            // 只有点数足够多才视为有效笔画
-            if (currentPath.length > 2) {
-                allPaths.push(currentPath);
-            }
-            currentPath = [];
-            state = 'WAITING';
-        }
-
-        // 绘制所有的用户笔迹
-        function drawAllUserPaths() {
-            ctx.strokeStyle = '#eab308'; // 黄色笔迹
-            ctx.lineWidth = 3;
-            
-            // 画已完成的笔画
-            for (let path of allPaths) {
-                ctx.beginPath();
-                for (let i = 0; i < path.length; i++) {
-                    const rx = path[i].x + width/2;
-                    const ry = path[i].y + height/2;
-                    if (i === 0) ctx.moveTo(rx, ry);
-                    else ctx.lineTo(rx, ry);
-                }
-                ctx.stroke();
-            }
-            
-            // 画当前正在画的笔画
-            if (currentPath.length > 0) {
-                ctx.beginPath();
-                for (let i = 0; i < currentPath.length; i++) {
-                    const rx = currentPath[i].x + width/2;
-                    const ry = currentPath[i].y + height/2;
-                    if (i === 0) ctx.moveTo(rx, ry);
-                    else ctx.lineTo(rx, ry);
-                }
-                ctx.stroke();
-            }
-        }
-
-        // 添加点（通过距离阈值来平滑输入并保证点分布均匀）
-        function addPoint(x, y) {
-            if (currentPath.length > 0) {
-                const last = currentPath[currentPath.length - 1];
-                const dist = Math.hypot(x - last.x, y - last.y);
-                // 距离过大时进行线性插值，保证取样点密集度一致，有利于傅里叶变换的准确性
-                if (dist > 4) {
-                    const steps = Math.ceil(dist / 4);
-                    for (let i = 1; i <= steps; i++) {
-                        currentPath.push({
-                            x: last.x + (x - last.x) * (i / steps),
-                            y: last.y + (y - last.y) * (i / steps)
-                        });
+                function typeCharacter() {
+                    if (welcomeMessage.textContent.length === 0){
+                        welcomeMessage.textContent += "_";
+                        setTimeout(typeCharacter, typingSpeed);
                     }
-                } else if (dist > 1) {
-                    currentPath.push({ x, y });
-                }
-            } else {
-                currentPath.push({ x, y });
-            }
-        }
-
-        canvas.addEventListener('mousedown', startDrawing);
-        canvas.addEventListener('mousemove', drawMove);
-        canvas.addEventListener('mouseup', endDrawing);
-        canvas.addEventListener('mouseleave', endDrawing);
-        canvas.addEventListener('touchstart', startDrawing, {passive: false});
-        canvas.addEventListener('touchmove', drawMove, {passive: false});
-        canvas.addEventListener('touchend', endDrawing);
-
-        // --- 离散傅里叶变换 (DFT) ---
-        // 将坐标作为复数 z = x + iy 处理
-        function dftComplex(originalPath) {
-            // 【核心修正】：解决开放笔画乱飞的问题 (Gibbs Phenomenon)
-            // 傅里叶级数默认所有曲线是首尾相连的周期图形。如果用户画了一条线，头尾不连，
-            // 生成的动画会有一条粗暴的跨越屏幕的直线把头尾连起来，导致画面变成一团乱麻。
-            // 解决方案：检测如果不闭合，就在底层数据中让笔画“原路返回”折返回起点，强行造出一个平滑的闭合回路。
-            let path = [...originalPath];
-            if (originalPath.length > 2) {
-                const first = originalPath[0];
-                const last = originalPath[originalPath.length - 1];
-                const dist = Math.hypot(first.x - last.x, first.y - last.y);
-                
-                // 如果首尾点距离大于15个像素，视为非闭合路径
-                if (dist > 15) {
-                    // 从倒数第二个点开始，逆序添加到数组末尾，直到第二个点
-                    for (let i = originalPath.length - 2; i > 0; i--) {
-                        path.push(originalPath[i]);
+                    else if (index < message.length) {
+                        welcomeMessage.textContent = welcomeMessage.textContent.slice(0, -1);
+                        welcomeMessage.textContent += message.charAt(index) + "_";
+                        index++;
+                        setTimeout(typeCharacter, typingSpeed);
+                    }
+                    else {
+                        welcomeMessage.textContent = welcomeMessage.textContent.slice(0, -1);
                     }
                 }
+
+                typeCharacter();
             }
 
-            const X = [];
-            const N = path.length;
-            for (let k = 0; k < N; k++) {
-                let re = 0;
-                let im = 0;
-                for (let n = 0; n < N; n++) {
-                    const phi = (2 * Math.PI * k * n) / N;
-                    // z[n] * exp(-i * phi) = (x + iy) * (cos(phi) - i*sin(phi))
-                    re += path[n].x * Math.cos(phi) + path[n].y * Math.sin(phi);
-                    im += path[n].y * Math.cos(phi) - path[n].x * Math.sin(phi);
-                }
-                re /= N;
-                im /= N;
-
-                // 频率映射：将后半段的高频映射为负频率以保证绘制顺滑
-                let freq = k > N / 2 ? k - N : k;
-                let amp = Math.sqrt(re * re + im * im);
-                let phase = Math.atan2(im, re);
-                
-                X.push({ re, im, freq, amp, phase });
-            }
-            // 按照圆的半径（振幅）从大到小排序，确保先画大圆
-            return X.sort((a, b) => b.amp - a.amp);
-        }
-
-        // --- 生成公式展示 ---
-        function generateFormula(fourierArray) {
-            if (!fourierArray || fourierArray.length === 0) return;
-            
-            // 为了避免公式过长，多笔画时我们只展示第一笔画的公式作为代表
-            let fourier = fourierArray[0];
-            let html = '<span class="text-slate-400 text-sm block mb-1">仅展示第一条笔画的展开方程</span>f_1(t) = ';
-            
-            // 提取最前面的8项展示
-            let numTerms = Math.min(fourier.length, 8);
-            let terms = [];
-            
-            for (let i = 0; i < numTerms; i++) {
-                let f = fourier[i];
-                if (f.amp < 0.1) continue; // 忽略太小的项
-                
-                let A = f.amp.toFixed(1);
-                let k = f.freq;
-                let phaseSign = f.phase >= 0 ? '+' : '-';
-                let phaseAbs = Math.abs(f.phase).toFixed(2);
-
-                if (k === 0) {
-                    // 直流分量 (常量偏移)
-                    let sign = f.phase >= 0 ? '' : '-';
-                    terms.push(`${A}e<sup>${sign}${phaseAbs}i</sup>`);
-                } else {
-                    let kt = k === 1 ? 't' : (k === -1 ? '-t' : `${k}t`);
-                    terms.push(`${A}e<sup>i(${kt} ${phaseSign} ${phaseAbs})</sup>`);
-                }
-            }
-            
-            html += terms.join(' + ');
-            if (fourier.length > numTerms) {
-                html += ' + \\dots';
-            }
-            formulaContent.innerHTML = html;
-            formulaContainer.classList.remove('hidden');
-        }
-
-        // --- 按钮事件逻辑 ---
-        btnClear.addEventListener('click', () => {
-            state = 'WAITING';
-            allPaths = [];
-            currentPath = [];
-            allPathTraces = [];
-            allFourierData = [];
-            time = 0;
-            animControls.classList.add('hidden');
-            formulaContainer.classList.add('hidden');
-            drawGrid();
-        });
-
-        btnAnimate.addEventListener('click', () => {
-            if (allPaths.length === 0 && currentPath.length < 2) {
-                alert("请先在画板中随意画一点图案！");
-                return;
-            }
-            // 如果刚才刚好画完一笔，但在画布外松开导致没推入数组，做个兜底
-            if (currentPath.length > 2) {
-                allPaths.push(currentPath);
-                currentPath = [];
-            }
-
-            // 计算所有笔画的傅里叶系数
-            allFourierData = allPaths.map(path => dftComplex(path));
-            
-            // 找到所有笔画中最长的节点数，用于设置滑动条和统一时间步长
-            let maxNodes = Math.max(...allFourierData.map(f => f.length));
-
-            // 初始化动画参数
-            state = 'ANIMATING';
-            time = 0;
-            allPathTraces = allPaths.map(() => []);
-            // 基于最大路径长度设定平滑绘制的时间步长
-            dt = (2 * Math.PI) / maxNodes;
-
-            // 设置滑块
-            sliderCircles.max = maxNodes;
-            sliderCircles.value = maxNodes;
-            valCircles.innerText = sliderCircles.value;
-            valSpeed.innerText = sliderSpeed.value + 'x';
-            animControls.classList.remove('hidden');
-
-            generateFormula(allFourierData);
-        });
-
-        // 监听滑块变化
-        sliderCircles.addEventListener('input', (e) => {
-            valCircles.innerText = e.target.value;
-            allPathTraces = allPaths.map(() => []); // 改变圆的数量后，重新积累所有轨迹
-        });
-        sliderSpeed.addEventListener('input', (e) => {
-            valSpeed.innerText = parseFloat(e.target.value).toFixed(1) + 'x';
-        });
-
-        // --- 核心渲染与动画循环 ---
-        function renderAnimation() {
-            if (state !== 'ANIMATING') {
-                requestAnimationFrame(renderAnimation);
-                return;
-            }
-
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(0, 0, width, height);
-
-            let maxCirclesVal = parseInt(sliderCircles.value);
-            let currentSpeed = parseFloat(sliderSpeed.value);
-
-            // 同时绘制所有笔画的傅里叶本轮
-            for (let pIdx = 0; pIdx < allFourierData.length; pIdx++) {
-                let fourierData = allFourierData[pIdx];
-                // 当前笔画的项数可能比滑块设定的最大项数少
-                let maxCircles = Math.min(maxCirclesVal, fourierData.length);
-                let pathTrace = allPathTraces[pIdx];
-
-                let x = width / 2;
-                let y = height / 2;
-
-                // 绘制本轮 (Epicycles)
-                for (let i = 0; i < maxCircles; i++) {
-                    let prevx = x;
-                    let prevy = y;
-
-                    let freq = fourierData[i].freq;
-                    let radius = fourierData[i].amp;
-                    let phase = fourierData[i].phase;
-
-                    // 核心：复数指数旋转
-                    x += radius * Math.cos(freq * time + phase);
-                    y += radius * Math.sin(freq * time + phase);
-
-                    // 多笔画时，为了避免圆圈过于密集刺眼，降低圆和连线的透明度
-                    let alpha = allFourierData.length > 1 ? 0.05 : 0.15;
-                    let lineAlpha = allFourierData.length > 1 ? 0.2 : 0.6;
-
-                    // 画圆
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-                    ctx.lineWidth = 1;
-                    ctx.arc(prevx, prevy, radius, 0, 2 * Math.PI);
-                    ctx.stroke();
-
-                    // 画连接圆心的线
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(103, 232, 249, ${lineAlpha})`; // cyan-300 色调
-                    ctx.moveTo(prevx, prevy);
-                    ctx.lineTo(x, y);
-                    ctx.stroke();
-                }
-
-                // 记录最后一个圆上的点，存入当前笔画轨迹
-                pathTrace.unshift({ x, y });
-
-                // 限制轨迹长度，刚好保留一整圈(2π)的轨迹
-                let targetLength = Math.max(
-                    Math.floor(fourierData.length / currentSpeed), 
-                    Math.floor((2 * Math.PI) / (dt * currentSpeed))
-                );
-                
-                if (pathTrace.length > targetLength) {
-                    pathTrace.pop();
-                }
-
-                // 绘制生成的轨迹线
-                ctx.beginPath();
-                ctx.strokeStyle = '#eab308'; // 发光的黄色
-                ctx.lineWidth = 3;
-                
-                // 为了性能和避免画面太杂乱，只在笔画较少时开启发光效果
-                if (allFourierData.length <= 3) {
-                    ctx.shadowBlur = 10;
-                    ctx.shadowColor = 'rgba(234, 179, 8, 0.8)';
-                }
-                
-                for (let i = 0; i < pathTrace.length; i++) {
-                    if (i === 0) ctx.moveTo(pathTrace[i].x, pathTrace[i].y);
-                    else ctx.lineTo(pathTrace[i].x, pathTrace[i].y);
-                }
-                ctx.stroke();
-                
-                // 清除发光状态以免影响其他笔画绘制
-                ctx.shadowBlur = 0; 
-            }
-
-            // 增加时间步
-            time += dt * currentSpeed;
-
-            // 无缝循环动画时间
-            if (time > 2 * Math.PI) {
-                time -= 2 * Math.PI;
-            }
-
-            requestAnimationFrame(renderAnimation);
-        }
-
-        // 初始化
-        drawGrid();
-        renderAnimation();
-
-    </script>
-</body>
+            window.addEventListener('scroll', updateNavbarOpacity);
+            window.addEventListener('load', typeWelcomeMessage);
+        </script>
+    </body>
 </html>
