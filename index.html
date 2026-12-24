@@ -17,18 +17,20 @@
             }
 
             :root {
-                --background-color: rgb(240, 240, 240);
+                --background-color: rgb(25, 27, 34);
                 --background-rgba: rgba(100, 100, 100, 0.5);
+                --navbar-color: rgb(255, 255, 255);
+                --navbar-text-color: rgb(30, 30, 30);
                 --theme-color-dark: rgb(31, 107, 32);
                 --theme-color-dark-hover: rgb(49, 121, 51);
                 --theme-color: rgb(52, 178, 54);
                 --theme-color-hover: rgb(95, 205, 97);
                 --theme-color-light: rgb(174, 235, 175);
-                --text-color: rgb(10, 10, 10);
+                --text-color: rgb(230, 230, 230);
                 --hero-text-color: rgb(255, 255, 255);
-                --map-card-color: rgb(240, 240, 240);
+                --map-card-color: rgb(44, 45, 60);
                 --map-card-border-color: rgb(100, 100, 100);
-                --map-card-description-color: rgb(10, 10, 10);
+                --map-card-description-color: rgb(230, 230, 230);
                 --tag-text-color: rgb(255, 255, 255);
 
                 --qq-color-dark: rgb(31, 107, 32);
@@ -75,18 +77,18 @@
             .logo {
                 display: flex;
                 gap: 10px;
+                margin-left: 2%;
                 align-items: center;
             }
 
             .logo a img {
                 height: 40px;
-                padding-left: 20px;
             }
 
             .logo a {
                 font-size: 20px;
                 font-weight: bold;
-                color: var(--text-color);
+                color: var(--navbar-text-color);
                 transition: color 0.3s ease;
                 text-decoration: none;
             }
@@ -108,23 +110,79 @@
                 color: var(--theme-color);
             }
 
+            .hamburger {
+                display: none;
+                flex-direction: column;
+                justify-content: space-between;
+                background: none;
+                border: none;
+                cursor: pointer;
+                transition: transform 0.3s ease;
+            }
+
+            .hamburger span {
+                display: block;
+                width: 26px;
+                height: 3px;
+                background-color: var(--navbar-text-color);
+                margin: 3px 0;
+            }
+
+            .hamburger:hover {
+                transform: scale(1.05);
+            }
+
             .nav-links {
                 list-style: none;
                 display: flex;
                 gap: 30px;
                 padding-right: 20px;
+                background-color: transparent;
+            }
+
+            @media (max-width: 768px) {
+                .hamburger {
+                    display: flex;
+                }
+
+                .nav-links {
+                    position: absolute;
+                    top: 60px;
+                    left: 70%;
+                    padding-right: 0;
+                    background-color: var(--navbar-color);
+                    flex-direction: column;
+                    width: 30%;
+                    max-height: 0;
+                    overflow: hidden;
+                    transition: max-height 0.3s ease-in-out;
+                    gap: 10px;
+                }
+
+                .nav-links.open {
+                    max-height: 300px;
+                }
+
+                .nav-links li {
+                    text-align: center;
+                    padding: 5px 0 5px 0;
+                }
             }
 
             .nav-links li a {
                 text-decoration: none;
-                color: var(--text-color);
+                color: var(--navbar-text-color);
                 font-size: 18px;
                 font-weight: bold;
                 transition: color 0.3s ease;
                 text-decoration: none;
             }
 
-            .nav-links li a::after {
+            .nav-links li a span{
+                display: inline-block;
+            }
+
+            .nav-links li a span::after {
                 content: '';
                 display: block;
                 width: 0;
@@ -133,7 +191,7 @@
                 transition: width .3s;
             }
 
-            .nav-links li a:hover::after {
+            .nav-links li a:hover span::after {
                 width: 100%;
             }
 
@@ -150,7 +208,7 @@
                 align-items: flex-start;
 
                 background:
-                    linear-gradient(to top, var(--background-color) 0%, transparent 20%),
+                    linear-gradient(to top, var(--background-color) 0%, transparent 12%),
                     linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),   
                     url("images/klue.jpg");
 
@@ -161,7 +219,7 @@
             }
 
             .hero h1 {
-                font-size: 70px;
+                font-size: clamp(20px, 8vw, 70px);
                 font-weight: 1000;
                 color: var(--hero-text-color);
                 margin-left: 8%;
@@ -169,7 +227,7 @@
             
             .hero p {
                 font-size: 24px;
-                font-weight: 1000;
+                font-weight: 400;
                 color: var(--hero-text-color);
                 margin-left: 8%;
                 width: 50%;
@@ -208,7 +266,7 @@
 
             .map-card {
                 background-color: var(--map-card-color);
-                border-radius: 12px;
+                border-radius: 5px;
                 height: 440px;
                 min-width: 260px;
                 transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -230,7 +288,7 @@
             }
 
             .map-description {
-                padding: 16px;
+                padding: 22px;
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
@@ -322,22 +380,15 @@
                 color: var(--theme-color);
             }
             
-            .race {
+            .void {
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                margin-top: 70px;
+                margin-top: 40px;
                 margin-bottom: 40px;
                 gap: 20px;
                 display: flex;
                 flex-direction: column;
-            }
-
-            .race h1 {
-                font-size: 36px;
-                font-weight: 900;
-                text-align: center;
-                color: var(--text-color);
             }
             
             .major{
@@ -358,7 +409,7 @@
             }
 
             .major-title {
-                font-size: 70px;
+                font-size: clamp(20px, 8vw, 70px);
                 font-weight: 1000;
                 margin-left: 8%;
                 color: var(--hero-text-color);
@@ -374,7 +425,7 @@
 
             .major-title-2 {
                 text-align: right;
-                font-size: 70px;
+                font-size: clamp(20px, 8vw, 70px);
                 font-weight: 1000;
                 margin-right: 8%;
                 margin-left:auto;
@@ -427,14 +478,26 @@
                 align-items: flex-start;
             }
 
+            @media (min-width: 768px) {
+                .speedrun {
+                    height: 240px;
+                }
+            }
+
+            @media (max-width: 767px) {
+                .speedrun {
+                    height: 360px;
+                }
+            }
+
             .speedrun-image {
                 flex: 6;
-                height: 240px;
+                height: 100%;
             }
 
             .speedrun-image img {
-                width: 100%;
                 height: 100%;
+                width: 100%;
                 object-fit: cover;
             }
 
@@ -444,7 +507,7 @@
                 flex-direction: column;
                 justify-content: space-between;
                 gap: 10px;
-                height: 240px;
+                height: 100%;
                 overflow-y: auto;
                 flex: 4;
             }
@@ -467,7 +530,7 @@
                 display: block;
                 padding: 12px 24px;
                 width:fit-content;
-                font-size: 16px;
+                font-size: 18px;
                 font-weight: bolder;
                 color: var(--hero-text-color);
                 background-color: var(--theme-color);
@@ -516,7 +579,7 @@
             }
 
             .join-community h2 {
-                font-size: 36px;
+                font-size: clamp(24px,6vw,30px);
                 font-weight: 900;
                 color: var(--hero-text-color);
             }
@@ -527,12 +590,26 @@
                 color: var(--hero-text-color);
             }
 
-            .join-btn-group {
-                padding-top: 18px;
-                display: flex;
-                flex-direction: row;
-                justify-content: space-between;
-                gap: 20px;
+            @media (max-width: 768px){
+                .join-btn-group{
+                    padding-top: 18px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    gap: 20px;
+                    padding-left: 30%;
+                    padding-right: 30%;
+                }
+            }
+
+            @media (min-width: 769px){
+                .join-btn-group{
+                    padding-top: 18px;
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: space-between;
+                    gap: 20px;
+                }
             }
 
             .join-btn-qq {
@@ -616,14 +693,28 @@
                 <a href = "index.html"><img src = "images/logo.png" alt = "CubeRunner Studio Logo"></a>
                 <a href = "index.html">块跑者工作室</a>
             </div>
+            <button class = "hamburger" id = "hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
             <ul class = "nav-links">
-                <li><a href = "index.html">主页</a></li>
-                <li><a href = "index.html">地图</a></li>
-                <li><a href = "index.html">关于我们</a></li>
-                <li><a href = "index.html">联系方式</a></li>
+                <li><a href = "index.html"><span>主页</span></a></li>
+                <li><a href = "index.html"><span>地图</span></a></li>
+                <li><a href = "index.html"><span>关于我们</span></a></li>
+                <li><a href = "index.html"><span>联系方式</span></a></li>
             </ul>
 
         </nav> 
+
+        <script>
+            const hamburger = document.getElementById('hamburger');
+            const navLinks = document.querySelector('.nav-links');
+
+            hamburger.addEventListener('click', () => {
+                navLinks.classList.toggle('open');
+            });
+        </script>
 
         <div class = "hero">
             <h1>欢迎来到块跑者工作室!</h1>
@@ -673,8 +764,7 @@
             </div>
         </div>
 
-        <div class = "race">
-            <h1>· 玩家竞速 ·</h1>
+        <div class = "void">
         </div>
 
         <div class = "major">
@@ -691,7 +781,7 @@
                     <h1>速通纪录</h1>
                     <p>我们在speedrun网站上建立了排行榜。现在你可以向speedrun网站上提交你的速通成绩，尝试打破自己和其他玩家的纪录。</p>
                 </div>
-                <a href = "index.html" class = "speedrun-button">前往speedrun网站</a>
+                <a href = "index.html" class = "speedrun-button">查看榜单</a>
             </div>
             <div class = "speedrun-image">
                 <img src = "images/klue.jpg" alt = "Speedrun Image">
@@ -740,8 +830,7 @@
             </div>
         </div>
 
-        <div class = "race">
-            <h1>· 加入社区 ·</h1>
+        <div class = "void">
         </div>
 
         <div class = "community">
@@ -777,7 +866,7 @@
             const navbar = document.querySelector('.navbar');
             const fadeRange = 1000;
             const minOpacity = 0.6;
-
+            const navlinks = document.querySelector('.nav-links');
             const welcomeMessage = document.querySelector('.hero h1');
 
             function updateNavbarOpacity() {
