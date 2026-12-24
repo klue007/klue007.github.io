@@ -20,8 +20,9 @@
                 --background-color: rgb(240, 240, 240);
                 --background-rgba: rgba(100, 100, 100, 0.5);
                 --theme-color-dark: rgb(31, 107, 32);
+                --theme-color-dark-hover: rgb(49, 121, 51);
                 --theme-color: rgb(52, 178, 54);
-                --theme-color-midlight: rgb(87, 216, 90);
+                --theme-color-hover: rgb(95, 205, 97);
                 --theme-color-light: rgb(174, 235, 175);
                 --text-color: rgb(10, 10, 10);
                 --hero-text-color: rgb(255, 255, 255);
@@ -54,8 +55,6 @@
                 background: linear-gradient(to bottom, rgba(255, 255, 255, 1), rgba(255, 255, 255, 1));
                 backdrop-filter: blur(8px);
                 padding: 8px;
-
-                border-bottom: 3px solid var(--border-color);
             }
 
             .logo {
@@ -166,7 +165,7 @@
                 flex-direction: column;
                 padding-left: 6%;
                 padding-right: 6%;
-                margin-top: 60px;
+                margin-top: 85px;
                 gap: 16px;
             }
 
@@ -174,6 +173,7 @@
                 text-align: center;
                 font-size: 36px;
                 font-weight: 900;
+                margin-bottom: 16px;
                 color: var(--text-color);
             }
 
@@ -187,15 +187,20 @@
                 flex-wrap: nowrap;
             }
 
+            .map-card-container > a {
+                flex: 1;
+            }
+
             .map-card {
                 background-color: var(--map-card-color);
                 border-radius: 12px;
                 height: 440px;
-                padding: 10px;
+                min-width: 260px;
                 transition: transform 0.3s ease, box-shadow 0.3s ease;
                 cursor: pointer;
-                flex: 0 0 260px;
-                border: 3px solid var(--map-card-border-color);
+                box-shadow: 0 2px 2px rgba(0,0,0,0.4);
+                flex: 1;
+                overflow: hidden;
             }
             
             .map-card:hover {
@@ -207,11 +212,10 @@
                 width: 100%;
                 height: 50%;
                 object-fit: cover;
-                border-radius: 12px;
             }
 
             .map-description {
-                padding: 8px;
+                padding: 16px;
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
@@ -241,6 +245,18 @@
 
             .tag-box-green {
                 background-color: rgb(52, 178, 54);
+                border-radius: 6px;
+                padding: 4px 8px;
+            }
+
+            .tag-box-red {
+                background-color: rgb(175, 24, 24);
+                border-radius: 6px;
+                padding: 4px 8px;
+            }
+
+            .tag-box-blue {
+                background-color: rgb(45, 71, 188);
                 border-radius: 6px;
                 padding: 4px 8px;
             }
@@ -295,8 +311,8 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                margin-top: 60px;
-                margin-bottom: 20px;
+                margin-top: 70px;
+                margin-bottom: 40px;
                 gap: 20px;
                 display: flex;
                 flex-direction: column;
@@ -377,8 +393,79 @@
             }
 
             .major-button:hover {
-                background-color: var(--theme-color-midlight);
-                border-color: var(--theme-color);
+                background-color: var(--theme-color-hover);
+                border-color: var(--theme-color-dark-hover);
+                transform: scale(1.05);
+            }
+
+            .speedrun {
+                margin-top: 20px;
+                background-color: var(--map-card-color);
+                border-radius: 12px;
+                width: auto;
+                margin-left: 8%;
+                margin-right: 8%;
+                box-shadow: 0 2px 2px rgba(0,0,0,0.4);
+                overflow: hidden;
+                display: flex;
+                flex-direction: row;
+                align-items: flex-start;
+            }
+
+            .speedrun-image {
+                flex: 6;
+                height: 240px;
+            }
+
+            .speedrun-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .speedrun-description {
+                padding: 24px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 10px;
+                height: 240px;
+                overflow-y: auto;
+                flex: 4;
+            }
+
+            .speedrun-text h1 {
+                text-align: left;
+                font-size: 24px;
+                color: var(--map-card-description-color);
+                font-weight: bolder;
+            }
+
+            .speedrun-text p {
+                text-align: justify;
+                font-size: 16px;
+                color: var(--map-card-description-color);
+                font-weight: 400;
+            }
+
+            .speedrun-button {
+                display: block;
+                padding: 12px 24px;
+                width:fit-content;
+                font-size: 16px;
+                font-weight: bolder;
+                color: var(--hero-text-color);
+                background-color: var(--theme-color);
+                border-right: 6px solid var(--theme-color-dark);
+                border-bottom: 6px solid var(--theme-color-dark);
+                border-radius: 8px;
+                cursor: pointer;
+                transition: background-color 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+            }
+
+            .speedrun-button:hover {
+                background-color: var(--theme-color-hover);
+                border-color: var(--theme-color-dark-hover);
                 transform: scale(1.05);
             }
 
@@ -444,22 +531,10 @@
                         <p>游玩时长：约30分钟</p>
                     </div>
                 </div></a>
-                <a href = "index.html"><div class = "map-card">
-                    <img src = "images/klue.jpg" alt = "Map 1">
-                    <div class = "map-description">
-                        <h3>海岛跑酷</h3>
-                        <div class = "map-tags">
-                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
-                            <div class = "tag-box-purple"><h2 class = "tag-box-text">Bedrock</h2></div>
-                        </div>
-                        <p>你将到达一座覆盖满建筑物的错综复杂的海岛，探索其中的每一个角落。</p>
-                        <p>游玩时长：约40分钟</p>
-                    </div>
-                </div></a>
                 <div class = "map-card-more">
                     <a href = "#">浏览更多 &rsaquo;</a>
                 </div>
-            </a>
+            </div>
         </div>
 
         <div class = "race">
@@ -472,7 +547,62 @@
             <h1 class = "major-title-2">Klue Cup</h1>
             <p class = "major-intro-2">Java版社区跑酷赛事</p>
             <a href = "index.html" class = "major-button">了解更多</a>
-        </div>       
+        </div>      
+        
+        <div class = "speedrun">
+            <div class = "speedrun-description">
+                <div class = "speedrun-text">
+                    <h1>速通纪录</h1>
+                    <p>我们在speedrun网站上建立了排行榜。现在你可以向speedrun网站上提交你的速通成绩，尝试打破自己和其他玩家的纪录。</p>
+                </div>
+                <a href = "index.html" class = "speedrun-button">前往speedrun网站</a>
+            </div>
+            <div class = "speedrun-image">
+                <img src = "images/klue.jpg" alt = "Speedrun Image">
+            </div>
+        </div>
+
+        <div class = "recent-maps">
+            <h1>· 开发工具 ·</h1>
+            <div class = "map-card-container">
+                <a href = "index.html"><div class = "map-card">
+                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <div class = "map-description">
+                        <h3>CubeRunner Utilities</h3>
+                        <div class = "map-tags">
+                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
+                            <div class = "tag-box-red"><h2 class = "tag-box-text">Fabric Mod</h2></div>
+                        </div>
+                        <p>生成蛇跑酷、方块动画的数据包文件。</p>
+                    </div>
+                </div></a>
+                <a href = "index.html"><div class = "map-card">
+                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <div class = "map-description">
+                        <h3>块跑者跑酷数据包</h3>
+                        <div class = "map-tags">
+                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
+                            <div class = "tag-box-blue"><h2 class = "tag-box-text">Datapack</h2></div>
+                        </div>
+                        <p>通用、开箱即用的跑酷地图数据包模板，内置计时、比赛、练习模式等功能。</p>
+                    </div>
+                </div></a>
+                <a href = "index.html"><div class = "map-card">
+                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <div class = "map-description">
+                        <h3>Speedrunning Helper</h3>
+                        <div class = "map-tags">
+                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java Obsolete</h2></div>
+                            <div class = "tag-box-blue"><h2 class = "tag-box-text">Datapack</h2></div>
+                        </div>
+                        <p>适用于短程跑酷、开箱即用的数据包，目前暂时停止维护。</p>
+                    </div>
+                </div></a>
+                <div class = "map-card-more">
+                    <a href = "index.html">浏览更多 &rsaquo;</a>
+                </div>
+            </div>
+        </div>
         
         <div class = "blank"> 
 
