@@ -1,0 +1,181 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+a {
+    text-decoration: none;
+}
+
+:root {
+    --background-color: rgb(25, 27, 34);
+    --background-rgba: rgba(100, 100, 100, 0.5);
+    --navbar-color: rgb(255, 255, 255);
+    --navbar-text-color: rgb(30, 30, 30);
+    --theme-color-dark: rgb(31, 107, 32);
+    --theme-color-dark-hover: rgb(49, 121, 51);
+    --theme-color: rgb(52, 178, 54);
+    --theme-color-hover: rgb(95, 205, 97);
+    --theme-color-light: rgb(174, 235, 175);
+    --text-color: rgb(230, 230, 230);
+    --hero-text-color: rgb(255, 255, 255);
+    --map-card-color: rgb(43, 44, 62);
+    --map-card-border-color: rgb(100, 100, 100);
+    --map-card-description-color: rgb(230, 230, 230);
+    --tag-text-color: rgb(255, 255, 255);
+    --btn-text-color: rgb(255, 255, 255);
+
+    --qq-color-dark: rgb(31, 107, 32);
+    --qq-color: rgb(49, 121, 51);
+    --qq-color-dark-hover: rgb(52, 178, 54);
+    --qq-color-hover: rgb(174, 235, 175);
+
+    --bilibili-color: rgb(205, 72, 167);
+    --bilibili-color-dark: rgb(149, 46, 120);
+    --bilibili-color-hover: rgb(219, 110, 188);
+    --bilibili-color-dark-hover: rgb(172, 79, 146);
+
+    --discord-color: rgb(114, 137, 218);
+    --discord-color-dark: rgb(88, 101, 242);
+    --discord-color-hover: rgb(140, 160, 240);
+    --discord-color-dark-hover: rgb(100, 120, 240);
+}
+
+body {
+    color: var(--text-color);
+    background-color: var(--background-color);
+    font-family: Tahoma;
+}
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 1), rgba(255, 255, 255, 1));
+    backdrop-filter: blur(8px);
+    padding: 8px;
+}
+
+.logo {
+    display: flex;
+    gap: 10px;
+    margin-left: 2%;
+    align-items: center;
+}
+
+.logo a img {
+    height: 40px;
+}
+
+.logo a {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--navbar-text-color);
+    transition: color 0.3s ease;
+    text-decoration: none;
+}
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.hamburger span {
+    display: block;
+    width: 26px;
+    height: 3px;
+    background-color: var(--navbar-text-color);
+    margin: 3px 0;
+}
+
+.hamburger:hover {
+    transform: scale(1.05);
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 30px;
+    padding-right: 20px;
+    background-color: transparent;
+}
+
+@media (max-width: 768px) {
+    .hamburger {
+        display: flex;
+    }
+
+    .nav-links {
+        position: absolute;
+        top: 60px;
+        left: 70%;
+        padding-right: 0;
+        background-color: var(--navbar-color);
+        flex-direction: column;
+        width: 30%;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-in-out;
+        gap: 10px;
+    }
+
+    .nav-links.open {
+        max-height: 300px;
+    }
+
+    .nav-links li {
+        text-align: center;
+        padding: 5px 0 5px 0;
+    }
+}
+
+.nav-links li a {
+    text-decoration: none;
+    color: var(--navbar-text-color);
+    font-size: 18px;
+    font-weight: bold;
+    transition: color 0.3s ease;
+    text-decoration: none;
+}
+
+.nav-links li a span{
+    display: inline-block;
+}
+
+
+.tag-box-green {
+    background-color: rgb(52, 178, 54);
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+.tag-box-red {
+    background-color: rgb(175, 24, 24);
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+.tag-box-blue {
+    background-color: rgb(45, 71, 188);
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+.tag-box-purple {
+    background-color: rgb(147, 51, 234);
+    border-radius: 6px;
+    padding: 4px 8px;
+}

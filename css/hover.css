@@ -1,0 +1,20 @@
+.underline-hover {
+  position: relative;
+}
+
+.underline-hover::after {
+  content: '';
+  display: block;
+  width: 0;
+  height: 2px;
+  background: var(--theme-color);
+  transition: width 0.3s ease;
+}
+
+.underline-hover:hover{
+    color: var(--theme-color);
+}
+
+.underline-hover:hover::after {
+  width: 100%;
+}
