@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>全部地图 - 块跑者工作室</title>
+
+        <link rel="stylesheet" href="css/common.css"> 
+        <link rel="stylesheet" href="css/hover.css">
+        <link rel="stylesheet" href="css/version-tag.css">
+        <link rel="stylesheet" href="css/map-card.css">
+
+        <style>
+            .hero{
+                height: 75vh;
+                background-image: 
+                    linear-gradient(to top, var(--background-color) 0%, transparent 12%),
+                    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                    url("images/maps/honeycomb-parkour-2-1.webp");
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                
+                display: flex;
+                flex-direction: column;
+                justify-content:flex-end;
+                align-items: flex-start;
+
+                padding-left: 8%;
+                padding-bottom: clamp(80px, 8%, 300px);
+
+                gap: 15px;
+            }
+
+            .hero h1{
+                color: var(--hero-text-color);
+                font-size: clamp(40px, 10vw, 80px);
+                font-weight: bolder;
+                text-align: left;
+            }
+
+            .hero p{
+                color: var(--hero-text-color);
+                font-size: clamp(16px, 2vw, 24px);
+                font-weight: 400;
+                text-align: left;
+            }
+        </style>
+    </head>
+
+    <body>
+        <nav class = "navbar">
+            <div class = "logo">
+                <a href = "index.html" class = "underline-hover"><img src = "images/logo.png" alt = "CubeRunner Studio Logo"></a>
+                <a href = "index.html" class = "underline-hover">块跑者工作室</a>
+            </div>
+            <button class = "hamburger" id = "hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class = "nav-links">
+                <li><a href = "index.html"><span class = "underline-hover">主页</span></a></li>
+                <li><a href = "maps.html"><span class = "underline-hover">地图</span></a></li>
+                <li><a href = "dev-tools.html"><span class = "underline-hover">开发工具</span></a></li>
+                <li><a href = "about-us.html"><span class = "underline-hover">关于我们</span></a></li>
+            </ul>
+        </nav>
+        <script src = "js/navbar.js"></script>
+        <script src = "js/hover.js"></script>
+
+        <div class = "hero">
+            <h1 class = "typer" data-message = "全部地图" data-speed = 400></h1>
+            <p>在这里你可以找到工作室发布的所有地图</p>
+        </div>
+
+        <script src = "js/typer.js"></script>
+
+        <div class = "map-card-container" style = "padding-left: 8%; padding-right: 8%; padding-top: 50px; padding-bottom: 50px">
+            <a href = "maps/honeycomb-parkour-2.html"><div class = "map-card" data-image = "images/maps/honeycomb-parkour-2.png" data-title = "蜂巢跑酷2" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "" data-version2-color = "var(--bedrock-color)" data-introduction = "《蜂巢跑酷1》续作。在全新的40+个蜂巢关卡里探索本作独特的玩法与机制。">
+            </div></a>
+            <a href = "maps/death-parkour.html"><div class = "map-card" data-image = "images/maps/death-parkour.png" data-title = "死亡跑酷" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "" data-version2-color = "var(--bedrock-color)" data-introduction = "探索错综复杂的多路线场景，同时在限定时间内收集药水来维持生命。">
+            </div></a>
+            <a href = "maps/parkour-cubes.html"><div class = "map-card" data-image = "images/maps/parkour-cubes.png" data-title = "立方跑酷" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Bedrock" data-version2-color = "var(--bedrock-color)" data-introduction = "你需要攀登由16个不同主题的立方体堆叠而成的巨大跑酷塔，最终抵达高塔的顶端。">
+            </div></a>
+            <a href = "maps/the-parkour-island.html"><div class = "map-card" data-image = "images/maps/the-parkour-island.png" data-title = "海岛跑酷" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Bedrock" data-version2-color = "var(--bedrock-color)" data-introduction = "探索覆盖各式各样建筑物的巨大海岛，完成跑酷挑战。">
+            </div></a>
+            <a href = "maps/100-levels-2.html"><div class = "map-card" data-image = "images/maps/100-levels-2.png" data-title = "百格跑酷2" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Bedrock" data-version2-color = "var(--bedrock-color)" data-introduction = "《百格跑酷》续作，内容量比前作更大。挑战全新的100个独特的跑酷房间。">
+            </div></a>
+            <a href = "maps/honeycomb-parkour.html"><div class = "map-card" data-image = "images/maps/honeycomb-parkour.png" data-title = "蜂巢跑酷" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Bedrock" data-version2-color = "var(--bedrock-color)" data-introduction = "短小精悍的跑酷地图。你需要在不同主题的蜂巢房间里穿梭，并抵达终点。">
+            </div></a>
+            <a href = "maps/100-levels.html"><div class = "map-card" data-image = "images/maps/100-levels.png" data-title = "百格跑酷" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Bedrock" data-version2-color = "var(--bedrock-color)" data-introduction = "这张地图由100个不同主题的跑酷关卡组成，你需要前往中央高塔的顶端。">
+            </div></a>
+        </div>
+
+        <script src = "js/create-map-card.js"></script>
+
+    </body>
+</html> 

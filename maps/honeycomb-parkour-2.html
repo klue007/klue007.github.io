@@ -8,6 +8,7 @@
         <link rel="stylesheet" href="../css/common.css"> 
         <link rel="stylesheet" href="../css/hover.css">
         <link rel="stylesheet" href="../css/gallery.css">
+        <link rel="stylesheet" href="../css/version-tag.css">
 
         <style>
             .hero{
@@ -26,43 +27,16 @@
                 align-items: flex-start;
 
                 padding-left: 8%;
-                padding-bottom: 8%;
+                padding-bottom: clamp(80px, 8%, 300px);
 
                 gap: 15px;
             }
 
             .hero h1{
                 color: var(--hero-text-color);
-                font-size: clamp(30px, 10vw, 80px);
+                font-size: clamp(40px, 10vw, 80px);
                 font-weight: bolder;
                 text-align: left;
-            }
-
-            .tag-group{
-                display: flex;
-                justify-content: left;
-                align-items: center;
-                flex-direction: row;
-                gap: 20px;
-                margin-bottom: 8px;
-            }
-
-            .tag-box{
-                background-color: rgba(0, 0, 0, 0.5);
-                backdrop-filter: blur(8px);
-                border-radius: 4px;
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                gap: 8px;
-                padding: 4px 8px;
-            }
-
-            .tag-box h2{
-                color: var(--tag-text-color);
-                font-size: 14px;
-                font-weight: 400;
-                text-align: center;
             }
 
             .scroll{
@@ -170,9 +144,9 @@
             </button>
             <ul class = "nav-links">
                 <li><a href = "../index.html"><span class = "underline-hover">主页</span></a></li>
-                <li><a href = "../index.html"><span class = "underline-hover">地图</span></a></li>
-                <li><a href = "../index.html"><span class = "underline-hover">开发工具</span></a></li>
-                <li><a href = "../index.html"><span class = "underline-hover">关于我们</span></a></li>
+                <li><a href = "../maps.html"><span class = "underline-hover">地图</span></a></li>
+                <li><a href = "../dev-tools.html"><span class = "underline-hover">开发工具</span></a></li>
+                <li><a href = "../about-us.html"><span class = "underline-hover">关于我们</span></a></li>
             </ul>
         </nav>
 
@@ -181,8 +155,8 @@
 
         <div class = "hero">
             <h1 class = "typer" data-message = "蜂巢跑酷2" data-speed = 400></h1>
-            <div class = "tag-group">
-                <div class = "tag-box">
+            <div class = "version-tag-group">
+                <div class = "version-tag">
                     <span style = "background-color: var(--theme-color); width: 10px; height: 10px; display: inline-block;"> </span>
                     <h2>Java 26.2</h2>
                 </div>
@@ -194,7 +168,7 @@
             </div>
         </div>
 
-
+        <script src = "../js/typer.js"></script>
 
         <div class = "map-description">
 
@@ -228,7 +202,7 @@
                     </div>
                     <div style = "display:flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px;">
                         <h2 style = "font-size: 20px; font-weight: 400">游戏版本</h2>
-                        <div class = "tag-box">
+                        <div class = "version-tag">
                             <span style = "background-color: var(--theme-color); width: 10px; height: 10px; display: inline-block;"> </span>
                             <h2>Java 26.2</h2>
                         </div>
@@ -281,8 +255,6 @@
 
         <script src = "../js/gallery.js"></script>
 
-
-        <script src = "../js/typer.js"></script>
         <div class = "scroll"></div>
     </body>
 </html>

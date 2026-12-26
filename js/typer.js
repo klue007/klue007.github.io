@@ -26,4 +26,4 @@ async function runSequence() {
   }
 }
 
-window.addEventListener('load', runSequence);
+window.addEventListener('DOMContentLoaded', runSequence);

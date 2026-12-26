@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>蜂巢跑酷 - 块跑者工作室</title>
+
+        <link rel="stylesheet" href="../css/common.css"> 
+        <link rel="stylesheet" href="../css/hover.css">
+        <link rel="stylesheet" href="../css/gallery.css">
+        <link rel="stylesheet" href="../css/version-tag.css">
+
+        <style>
+            .hero{
+                height: 75vh;
+                background-image: 
+                    linear-gradient(to top, var(--background-color) 0%, transparent 12%),
+                    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                    url("../images/maps/honeycomb-parkour-5.webp");
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                
+                display: flex;
+                flex-direction: column;
+                justify-content:flex-end;
+                align-items: flex-start;
+
+                padding-left: 8%;
+                padding-bottom: clamp(80px, 8%, 300px);
+
+                gap: 15px;
+            }
+
+            .hero h1{
+                color: var(--hero-text-color);
+                font-size: clamp(40px, 10vw, 80px);
+                font-weight: bolder;
+                text-align: left;
+            }
+
+            .scroll{
+                height: 100px;
+                background-color: var(--background-color);
+            }
+
+            .btn-group{
+                display: flex;
+                justify-content: left;
+                align-items: center;
+                flex-direction: row;
+                gap: 20px;
+            }
+
+            .btn-download{
+                background-color: var(--theme-color);
+                font-size: 16px;
+                font-weight: bolder;
+                text-align: center;
+                padding: 10px 30px;
+                border-bottom: 6px solid var(--theme-color-dark);
+                border-right: 6px solid var(--theme-color-dark);
+                border-radius: 5px;
+                text-decoration: none;
+                color: var(--btn-text-color);
+                transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+            }
+
+            .btn-download:hover{
+                background-color: var(--theme-color-hover);
+                border-right: 6px solid var(--theme-color-dark-hover);
+                border-bottom: 6px solid var(--theme-color-dark-hover);
+                transform: scale(1.05);
+            }
+
+            .map-description{
+                display:flex; 
+                flex: 7; 
+                flex-direction: row; 
+                justify-content: 
+                space-between; 
+                align-items: flex-start; 
+                padding-left: 8%; 
+                padding-right: 8%; 
+                margin-top: 40px; 
+                margin-bottom: 40px; 
+            }
+
+            @media (max-width: 768px) {
+                .map-description{
+                    flex-direction: column;
+                    gap: 20px;
+                }
+
+                .map-info {
+                    max-width: 100%;
+                    min-width: 100%;
+                }
+            }
+
+            @media (min-width: 768px) {
+                .map-description{
+                    flex-direction: row;
+                    gap: 8vw;
+                }
+
+                .map-info {
+                    max-width: 300px;
+                    min-width: 240px;
+                }
+            }
+
+            .map-info {
+                flex:3; 
+                display:flex; 
+                flex-direction: column; 
+                gap: 15px; 
+                background-color: var(--map-card-color); 
+                border-radius: 8px; 
+                padding: 20px; 
+            }
+
+            .gallery-item-center:hover img {
+                border: 0;
+                transition: border 0.5s ease;
+            }
+
+            .gallery-item{
+                width: clamp(200px, 40%, 600px);
+            }
+        </style>
+    </head>
+
+    <body>
+        <nav class = "navbar">
+            <div class = "logo">
+                <a href = "../index.html" class = "underline-hover"><img src = "../images/logo.png" alt = "CubeRunner Studio Logo"></a>
+                <a href = "../index.html" class = "underline-hover">块跑者工作室</a>
+            </div>
+            <button class = "hamburger" id = "hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class = "nav-links">
+                <li><a href = "../index.html"><span class = "underline-hover">主页</span></a></li>
+                <li><a href = "../maps.html"><span class = "underline-hover">地图</span></a></li>
+                <li><a href = "../dev-tools.html"><span class = "underline-hover">开发工具</span></a></li>
+                <li><a href = "../about-us.html"><span class = "underline-hover">关于我们</span></a></li>
+            </ul>
+        </nav>
+
+        <script src = "../js/navbar.js"></script>
+        <script src = "../js/hover.js"></script>
+
+        <div class = "hero">
+            <h1 class = "typer" data-message = "蜂巢跑酷" data-speed = 400></h1>
+            <div class = "version-tag-group">
+                <div class = "version-tag">
+                    <span style = "background-color: var(--theme-color); width: 10px; height: 10px; display: inline-block;"> </span>
+                    <h2>Java 26.2</h2>
+                </div>
+            </div>
+            <div class = "btn-group">
+                <a href = "https://pan.quark.cn/s/c0e0a3da6330" target="_blank" class = "btn-download">
+                    <h2 style="font-size: 24px; font-weight: bold;">获取地图</h2>
+                </a>
+            </div>
+        </div>
+
+        <script src = "../js/typer.js"></script>
+
+        <div class = "map-description">
+
+            <div style = "display:flex; flex:6">
+                
+                <div style = "gap: 15px; display:flex; flex-direction: column;">
+                    <h3 style = "font-size: 20px; font-weight: 200; text-align: justify;line-height: 35px; text-indent: 2em;">《蜂巢跑酷》就像《百格跑酷》一样，所有关卡都排列在一起。但区别在于，《蜂巢跑酷》的关卡有着六边形的形状和蜜脾块的外观，组合在一起宛如一座巨大的蜂巢。此外，相较于《百格跑酷》一个多小时的游戏时长，《蜂巢跑酷》拥有只有大约15分钟的轻量化游戏体量，这使玩家无需承受煎熬几个小时的心理负担，从而最大化地享受跑酷的乐趣。
+                    </h3>
+                    <h3 style = "font-size: 20px; font-weight: 200; text-align: justify;line-height: 35px; text-indent: 2em;">
+                    玩家需要在蜂巢中穿梭跳跃，体验40+个不同主题的精巧的微缩场景，完成蛇跑酷、蜜蜂飞行、射击铃铛等不同关卡，并最终抵达终点。
+                    </h3>
+                    <h3 style = "font-size: 20px; font-weight: 200; text-align: justify;line-height: 35px; text-indent: 2em;">
+                    《蜂巢跑酷》也支持多人游玩。用内置的竞赛功能与朋友竞速，看看谁第一个到达终点。
+                    </h3>
+                </div>
+
+            </div>
+
+            <div class = "map-info">
+
+                <h1 style = "font-size: 24px; font-weight: bold;">地图信息</h1>
+
+                <div style = "display:flex; flex-direction: column; gap: 10px;">
+                    <div style = "display:flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px;">
+                        <h2 style = "font-size: 20px; font-weight: 400">地图名称</h2>
+                        <h3 style = "font-size: 20px; font-weight: 400">蜂巢跑酷</h3>
+                    </div>
+                    <div style = "display:flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px;">
+                        <h2 style = "font-size: 20px; font-weight: 400">地图作者</h2>
+                        <h3 style = "font-size: 20px; font-weight: 400">klue</h3>
+                    </div>
+                    <div style = "display:flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px;">
+                        <h2 style = "font-size: 20px; font-weight: 400">游戏版本</h2>
+                        <div class = "version-tag">
+                            <span style = "background-color: var(--theme-color); width: 10px; height: 10px; display: inline-block;"> </span>
+                            <h2>Java 26.2</h2>
+                        </div>
+                    </div>
+                    <div style = "display:flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px;">
+                        <h2 style = "font-size: 20px; font-weight: 400">地图版本</h2>
+                        <h3 style = "font-size: 20px; font-weight: 400">1.6.3</h3>
+                    </div>
+                    <div style = "display:flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px;">
+                        <h2 style = "font-size: 20px; font-weight: 400">游戏时长</h2>
+                        <h3 style = "font-size: 20px; font-weight: 400">约 20 分钟</h3>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class = "gallery">
+            <div class = "gallery-viewport">
+                <div class = "gallery-track">
+                    <div class = "gallery-item">
+                        <img src = "../images/maps/honeycomb-parkour-1.webp">
+                    </div>
+                    <div class = "gallery-item">
+                        <img src = "../images/maps/honeycomb-parkour-2.webp">
+                    </div>
+                    <div class = "gallery-item">
+                        <img src = "../images/maps/honeycomb-parkour-3.webp">
+                    </div>
+                    <div class = "gallery-item gallery-item-center">
+                        <img src = "../images/maps/honeycomb-parkour.png">
+                    </div>
+                    <div class = "gallery-item">
+                        <img src = "../images/maps/honeycomb-parkour-4.webp">
+                    </div>
+                    <div class = "gallery-item">
+                        <img src = "../images/maps/honeycomb-parkour-5.webp">
+                    </div>
+                    <div class = "gallery-item">
+                        <img src = "../images/maps/honeycomb-parkour-6.webp">
+                    </div>
+                </div>
+            </div>
+            <div class = "gallery-controls">
+                <button class = "gallery-button prev">&#10094;</button>
+                <button class = "gallery-button next">&#10095;</button>
+            </div>
+        </div>
+
+        <script src = "../js/gallery.js"></script>
+
+        <div class = "scroll"></div>
+    </body>
+</html>

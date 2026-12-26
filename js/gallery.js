@@ -6,7 +6,7 @@ const nextButton = document.querySelector('.gallery-button.next');
 const midIndex = Math.floor(galleryTrack.children.length / 2);
 
 let coolDown = false;
-let coolTime = 550; // Cooldown time in milliseconds
+let coolTime = 500; // Cooldown time in milliseconds
 
 function onPrevButtonClick(){
     if (coolDown) return;

@@ -8,6 +8,8 @@
         <link rel="stylesheet" href="css/common.css">
         <link rel="stylesheet" href="css/hover.css">
         <link rel="stylesheet" href="css/gallery.css">
+        <link rel="stylesheet" href="css/map-card.css">
+        <link rel="stylesheet" href="css/version-tag.css">
 
         <style>
 
@@ -26,7 +28,7 @@
                 background:
                     linear-gradient(to top, var(--background-color) 0%, transparent 12%),
                     linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),   
-                    url("images/index/banner.jpg");
+                    url("images/maps/the-parkour-island-2.webp");
 
                 background-size: cover;
                 background-position: center;
@@ -42,11 +44,23 @@
             }
             
             .hero p {
-                font-size: 24px;
                 font-weight: 400;
                 color: var(--hero-text-color);
                 margin-left: 8%;
                 width: 50%;
+                text-align: justify;
+            }
+
+            @media (max-width: 768px) {
+                .hero p {
+                    font-size: 18px;
+                }
+            }
+
+            @media (min-width: 769px) {
+                .hero p {
+                    font-size: 24px;
+                }
             }
 
             .recent-maps {
@@ -115,127 +129,6 @@
                 font-size: 36px;
                 font-weight: 900;
                 color: var(--text-color);
-            }
-
-            .map-card-container {
-                display: flex;
-                flex-direction: row;
-                gap: 24px;
-                padding: 8px;
-            }
-
-            @media (max-width: 768px) {
-                .map-card-container {
-                    flex-direction: column;
-                    gap: 16px;
-                }
-            }
-
-            @media (min-width: 769px) {
-                .map-card-container {
-                    flex-direction: row;
-                    gap: 24px;
-                }
-            }
-
-            .map-card-container > a {
-                flex: 1;
-            }
-
-            .map-card {
-                background-color: var(--map-card-color);
-                border-radius: 5px;
-                transition: transform 0.3s ease, box-shadow 0.3s ease;
-                cursor: pointer;
-                box-shadow: 0 2px 2px rgba(0,0,0,0.4);
-                flex: 1;
-                overflow: hidden;
-            }
-            
-            .map-card:hover {
-                transform: translateY(-6px);
-                box-shadow: 0 5px 12px rgba(0,0,0,0.4);
-            }
-
-            .map-card img {
-                width: 100%;
-                height: 50%;
-                min-height: 200px;
-                object-fit: cover;
-            }
-
-            .map-description {
-                padding: 22px;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .map-tags {
-                display: flex;
-                flex-direction: row;
-                justify-content: left;
-                align-items:end;
-                flex-wrap: wrap;
-                gap: 4px;
-            }
-
-            .map-description h3 {
-                text-align: left;
-                font-size: 24px;
-                color: var(--map-card-description-color);
-                font-weight: bold;
-            }
-
-            .map-description p {
-                text-align: justify;
-                font-size: 16px;
-                color: var(--map-card-description-color);
-                font-weight: 400;
-            }
-
-            .tag-box-text {
-                text-align: left;
-                font-size: 14px;
-                color: var(--tag-text-color);
-                font-weight: 300;
-            }
-
-            .map-card-more {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                flex: 0 0 auto;
-                width: 120px;
-            }
-
-            .map-card-more a{
-                font-size: 20px;
-                font-weight: bold;
-                color: var(--text-color);
-                transition: color 0.3s ease;
-                text-decoration: none;
-            }
-
-            .map-card-more a::after {
-                content: '';
-                display: block;
-                width: 0;
-                height: 2px;
-                background: var(--theme-color);
-                transition: width .3s;
-            }
-
-            .map-card-more a:hover::after {
-                width: 100%;
-            }
-
-            .map-card-more a:hover {
-                color: var(--theme-color);
-            }
-            
-            .void {
-                margin-top: 4vw;
             }
             
             .major{
@@ -325,7 +218,7 @@
                 align-items: stretch;
             }
 
-            @media (min-width: 768px) {
+            @media (min-width: 769px) {
                 .speedrun {
                     height: 260px;
                 }
@@ -341,7 +234,7 @@
                 }
             }
 
-            @media (max-width: 767px) {
+            @media (max-width: 768px) {
                 .speedrun {
                     flex-direction:column-reverse;
                 }
@@ -417,6 +310,8 @@
                 width: auto;
                 height: 600px;
 
+                padding: clamp(40px, 5vw, 300px);
+
                 overflow: hidden;
 
                 background:
@@ -431,7 +326,7 @@
             .join-community {
                 position: relative;
                 z-index: 1000;
-                padding: 40px;
+                padding: clamp(40px, 5vw, 120px);
                 background-color: var(--background-rgba);
                 backdrop-filter: blur(8px);
                 border-radius: 12px;
@@ -458,6 +353,7 @@
                     display: flex;
                     flex-direction: column;
                     justify-content: space-between;
+                    align-items: center;
                     gap: 20px;
                     padding-left: 30%;
                     padding-right: 30%;
@@ -470,6 +366,7 @@
                     display: flex;
                     flex-direction: row;
                     justify-content: space-between;
+                    align-items: center;
                     gap: 20px;
                 }
             }
@@ -482,6 +379,7 @@
                 padding: 12px 24px;
                 border-radius: 8px;
                 cursor: pointer;
+                width: 150px;
                 transition: background-color 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
             }
 
@@ -549,13 +447,12 @@
             </button>
             <ul class = "nav-links">
                 <li><a href = "index.html"><span class = "underline-hover">主页</span></a></li>
-                <li><a href = "index.html"><span class = "underline-hover">地图</span></a></li>
-                <li><a href = "index.html"><span class = "underline-hover">开发工具</span></a></li>
-                <li><a href = "index.html"><span class = "underline-hover">关于我们</span></a></li>
+                <li><a href = "maps.html"><span class = "underline-hover">地图</span></a></li>
+                <li><a href = "race.html"><span class = "underline-hover">赛事</span></a></li>
+                <li><a href = "dev-tools.html"><span class = "underline-hover">开发工具</span></a></li>
+                <li><a href = "about-us.html"><span class = "underline-hover">关于我们</span></a></li>
             </ul>
-
-        </nav> 
-
+        </nav>
         <script src = "js/navbar.js"></script>
 
         <div class = "hero">
@@ -566,13 +463,13 @@
         <div class = "recent-maps">
             <span></span>
             <h1>热门地图</h1>
-            <a href = "index.html"><p class = "underline-hover">浏览更多&#10095;</p></a>
+            <a href = "maps.html"><p class = "underline-hover">浏览更多&#10095;</p></a>
         </div>
 
         <div class = "gallery">
             <div class = "gallery-viewport">
                 <div class = "gallery-track">
-                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
+                    <a href = "maps/death-parkour.html" class = "gallery-item">
                         <img src = "images/maps/death-parkour.png">
                         <h1>死亡跑酷</h1>
                     </a>
@@ -580,23 +477,23 @@
                         <img src = "images/maps/honeycomb-parkour-2.png">
                         <h1>蜂巢跑酷2</h1>
                     </a>
-                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
+                    <a href = "maps/parkour-cubes.html" class = "gallery-item">
                         <img src = "images/maps/parkour-cubes.png">
                         <h1>立方跑酷</h1>
                     </a>
-                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item gallery-item-center">
+                    <a href = "maps/the-parkour-island.html" class = "gallery-item gallery-item-center">
                         <img src = "images/maps/the-parkour-island.png">
                         <h1>海岛跑酷</h1>
                     </a>
-                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
+                    <a href = "maps/100-levels-2.html" class = "gallery-item">
                         <img src = "images/maps/100-levels-2.png">
                         <h1>百格跑酷2</h1>
                     </a>
-                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
+                    <a href = "maps/100-levels.html" class = "gallery-item">
                         <img src = "images/maps/100-levels.png">
                         <h1>百格跑酷</h1>
                     </a>
-                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
+                    <a href = "maps/honeycomb-parkour.html" class = "gallery-item">
                         <img src = "images/maps/honeycomb-parkour.png">
                         <h1>蜂巢跑酷</h1>
                     </a>
@@ -610,7 +507,7 @@
 
         <script src = "js/gallery.js"></script>
 
-        <div class = "void">
+        <div style = "height: 4vw;"></div>
         </div>
 
         <div class = "major">
@@ -618,7 +515,7 @@
             <p class = "major-intro">网易基岩版社区跑酷赛事</p>
             <h1 class = "major-title-2">Klue Cup</h1>
             <p class = "major-intro-2">Java版社区跑酷赛事</p>
-            <a href = "index.html" class = "major-button">了解更多</a>
+            <a href = "race.html" class = "major-button">了解更多</a>
         </div>      
         
         <div class = "speedrun">
@@ -627,7 +524,7 @@
                     <h1>速通纪录</h1>
                     <p>我们在speedrun网站上建立了排行榜。现在你可以向speedrun网站上提交你的速通成绩，尝试打破自己和其他玩家的纪录。</p>
                 </div>
-                <a href = "index.html" class = "speedrun-button">查看榜单</a>
+                <a href = "https://www.speedrun.com/CubeRunner_Maps" target = "_blank" class = "speedrun-button">查看榜单</a>
             </div>
             <div class = "speedrun-image">
                 <img src = "images/index/speedrun-board.png" alt = "Speedrun Image">
@@ -637,7 +534,7 @@
         <div class = "recent-maps">
             <span></span>
             <h1>开发工具</h1>
-            <a href = "index.html"><p class = "underline-hover">浏览更多&#10095;</p></a>
+            <a href = "dev-tools.html"><p class = "underline-hover">浏览更多&#10095;</p></a>
         </div>
 
         <div style = "display: flex; justify-content: center; align-items: center; margin-top: 6px; margin-bottom: 6px; padding-left: 16%; padding-right: 16%;">
@@ -645,45 +542,18 @@
         </div>
 
 
-        <div class = "dev-tools">
-            <div class = "map-card-container">
-                <a href = "index.html"><div class = "map-card">
-                    <img src = "images/dev-tools/cuberunner-utilities.png" alt = "Map 1">
-                    <div class = "map-description">
-                        <h3>CubeRunner Utilities</h3>
-                        <div class = "map-tags">
-                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
-                            <div class = "tag-box-red"><h2 class = "tag-box-text">Fabric Mod</h2></div>
-                        </div>
-                        <p>用于生成蛇跑酷、方块动画等效果的mcfunction文件。</p>
-                    </div>
-                </div></a>
-                <a href = "index.html"><div class = "map-card">
-                    <img src = "images/dev-tools/cuberunner-parkour-datapack.png" alt = "Map 1">
-                    <div class = "map-description">
-                        <h3>块跑者跑酷数据包</h3>
-                        <div class = "map-tags">
-                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
-                            <div class = "tag-box-blue"><h2 class = "tag-box-text">Datapack</h2></div>
-                        </div>
-                        <p>跑酷地图数据包模板，内置计时、比赛、练习模式等功能。</p>
-                    </div>
-                </div></a>
-                <a href = "index.html"><div class = "map-card">
-                    <img src = "images/dev-tools/speedrunning-helper.jpg" alt = "Map 1">
-                    <div class = "map-description">
-                        <h3>Speedrunning Helper</h3>
-                        <div class = "map-tags">
-                            <div class = "tag-box-green"><h2 class = "tag-box-text">Java Obsolete</h2></div>
-                            <div class = "tag-box-blue"><h2 class = "tag-box-text">Datapack</h2></div>
-                        </div>
-                        <p>适用于短程跑酷、开箱即用的数据包，目前暂时停止维护。</p>
-                    </div>
-                </div></a>
-            </div>
+        <div class = "map-card-container" style = "padding-left: 8%; padding-right: 8%; padding-top: 50px; padding-bottom: 50px">
+            <a><div class = "map-card" data-image = "images/dev-tools/cuberunner-utilities.png" data-title = "CubeRunner Utilities" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Fabric Mod" data-version2-color = "var(--mod-color)" data-introduction = "用于生成蛇跑酷、方块动画等效果的mcfunction文件。">
+            </div></a>
+            <a><div class = "map-card" data-image = "images/dev-tools/cuberunner-parkour-datapack.png" data-title = "块跑者跑酷数据包" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Fabric Mod" data-version2-color = "var(--datapack-color)" data-introduction = "跑酷地图数据包模板，内置计时、比赛、练习模式等功能。">
+            </div></a>
+            <a><div class = "map-card" data-image = "images/dev-tools/speedrunning-helper.jpg" data-title = "Speedrunning Helper" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Fabric Mod" data-version2-color = "var(--datapack-color)" data-introduction = "适用于短程跑酷、开箱即用的数据包，目前暂时停止维护。">
+            </div></a>
         </div>
 
-        <div class = "void">
+        <script src = "js/create-map-card.js"></script>
+
+        <div style = "height: 4vw;">
         </div>
 
         <div class = "community">
@@ -691,20 +561,20 @@
                 <h2>加入我们的社区</h2>
                 <p>在这里和其他玩家一起交流跑酷和建筑技巧！</p>
                 <div class = "join-btn-group">
-                    <a href = "index.html" class = "join-btn join-btn-qq">
+                    <a href = "https://qm.qq.com/q/BiH0UhtG1O" target = "_blank" class = "join-btn join-btn-qq">
                         <svg height="24" viewBox="164.3 112 694.5 806.7" width="24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class = "bi">
                             <path d="m824.8 613.2c-16-51.4-34.4-94.6-62.7-165.3 4.4-185.7-72.8-335.9-250.6-335.9-179.8 0-255.3 153.2-250.5 335.9-28.4 70.8-46.7 113.7-62.7 165.3-34 109.5-23 154.8-14.6 155.8 18 2.2 70.1-82.4 70.1-82.4 0 49 25.2 112.9 79.8 159-26.4 8.1-85.7 29.9-71.6 53.8 11.4 19.3 196.2 12.3 249.5 6.3 53.3 6 238.1 13 249.5-6.3 14.1-23.8-45.3-45.7-71.6-53.8 54.6-46.2 79.8-110.1 79.8-159 0 0 52.1 84.6 70.1 82.4 8.5-1.1 19.5-46.4-14.5-155.8z"/>
                         </svg>
                         <h3 class = "join-btn-text">QQ</h3>
                     </a>
-                    <a href = "index.html" class = "join-btn join-btn-bilibili">
+                    <a href = "https://space.bilibili.com/514741214" target = "_blank" class = "join-btn join-btn-bilibili">
                         <svg fill="currentColor" fill-rule="evenodd" height="24" style="flex:none;line-height:1" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class = "bi">
                             <path clip-rule="evenodd" d="M4.977 3.561a1.31 1.31 0 111.818-1.884l2.828 2.728c.08.078.149.163.205.254h4.277a1.32 1.32 0 01.205-.254l2.828-2.728a1.31 1.31 0 011.818 1.884L17.82 4.66h.848A5.333 5.333 0 0124 9.992v7.34a5.333 5.333 0 01-5.333 5.334H5.333A5.333 5.333 0 010 17.333V9.992a5.333 5.333 0 015.333-5.333h.781L4.977 3.56zm.356 3.67a2.667 2.667 0 00-2.666 2.667v7.529a2.667 2.667 0 002.666 2.666h13.334a2.667 2.667 0 002.666-2.666v-7.53a2.667 2.667 0 00-2.666-2.666H5.333zm1.334 5.192a1.333 1.333 0 112.666 0v1.192a1.333 1.333 0 11-2.666 0v-1.192zM16 11.09c-.736 0-1.333.597-1.333 1.333v1.192a1.333 1.333 0 102.666 0v-1.192c0-.736-.597-1.333-1.333-1.333z">
                             </path>
                         </svg>
                         <h3 class = "join-btn-text">Bilibili</h3>
                     </a>
-                    <a href = "index.html" class = "join-btn join-btn-discord">
+                    <a href = "https://discord.gg/t2Ea4FbYDq" target = "_blank" class = "join-btn join-btn-discord">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi" viewBox="0 0 16 16">
                             <path d="M13.545 2.907a13.227 13.227 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.19 12.19 0 0 0-3.658 0 8.258 8.258 0 0 0-.412-.833.051.051 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.041.041 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032c.001.014.01.028.021.037a13.276 13.276 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019c.308-.42.582-.863.818-1.329a.05.05 0 0 0-.01-.059.051.051 0 0 0-.018-.011 8.875 8.875 0 0 1-1.248-.595.05.05 0 0 1-.02-.066.051.051 0 0 1 .015-.019c.084-.063.168-.129.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.052.052 0 0 1 .053.007c.08.066.164.132.248.195a.051.051 0 0 1-.004.085 8.254 8.254 0 0 1-1.249.594.05.05 0 0 0-.03.03.052.052 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.235 13.235 0 0 0 4.001-2.02.049.049 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.034.034 0 0 0-.02-.019Zm-8.198 7.307c-.789 0-1.438-.724-1.438-1.612 0-.889.637-1.613 1.438-1.613.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612Zm5.316 0c-.788 0-1.438-.724-1.438-1.612 0-.889.637-1.613 1.438-1.613.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612Z"/>
                         </svg>

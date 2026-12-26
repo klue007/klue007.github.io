@@ -1,0 +1,26 @@
+.version-tag-group{
+    display: flex;
+    justify-content: left;
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.version-tag{
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+}
+
+.version-tag h2{
+    color: var(--tag-text-color);
+    font-size: 18px;
+    font-weight: 400;
+    text-align: center;
+}

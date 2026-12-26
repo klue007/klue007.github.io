@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>开发工具 - 块跑者工作室</title>
+
+        <link rel="stylesheet" href="css/common.css"> 
+        <link rel="stylesheet" href="css/hover.css">
+        <link rel="stylesheet" href="css/map-card.css">
+        <link rel="stylesheet" href="css/version-tag.css">
+
+        <style>
+            .hero{
+                height: 75vh;
+                background-image: 
+                    linear-gradient(to top, var(--background-color) 0%, transparent 12%),
+                    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                    url("images/maps/honeycomb-parkour-2-1.webp");
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                
+                display: flex;
+                flex-direction: column;
+                justify-content:flex-end;
+                align-items: flex-start;
+
+                padding-left: 8%;
+                padding-bottom: clamp(80px, 8%, 300px);
+
+                gap: 15px;
+            }
+
+            .hero h1{
+                color: var(--hero-text-color);
+                font-size: clamp(40px, 10vw, 80px);
+                font-weight: bolder;
+                text-align: left;
+            }
+
+            .hero p{
+                color: var(--hero-text-color);
+                font-size: clamp(16px, 2vw, 24px);
+                font-weight: 400;
+                text-align: left;
+            }
+
+            .scroll{
+                height: 100px;
+                background-color: var(--background-color);
+            }
+
+        </style>
+    </head>
+
+    <body>
+        <nav class = "navbar">
+            <div class = "logo">
+                <a href = "index.html" class = "underline-hover"><img src = "images/logo.png" alt = "CubeRunner Studio Logo"></a>
+                <a href = "index.html" class = "underline-hover">块跑者工作室</a>
+            </div>
+            <button class = "hamburger" id = "hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class = "nav-links">
+                <li><a href = "index.html"><span class = "underline-hover">主页</span></a></li>
+                <li><a href = "maps.html"><span class = "underline-hover">地图</span></a></li>
+                <li><a href = "dev-tools.html"><span class = "underline-hover">开发工具</span></a></li>
+                <li><a href = "about-us.html"><span class = "underline-hover">关于我们</span></a></li>
+            </ul>
+        </nav>
+        <script src = "js/navbar.js"></script>
+        <script src = "js/hover.js"></script>
+
+        <div class = "hero">
+            <h1 class = "typer" data-message = "开发工具" data-speed = 400></h1>
+            <p>这些工具可以让你的跑酷地图开发更加高效</p>
+        </div>
+
+        <script src = "js/typer.js"></script>
+
+        <div class = "map-card-container" style = "padding-left: 8%; padding-right: 8%; padding-top: 50px; padding-bottom: 50px">
+            <a><div class = "map-card" data-image = "images/dev-tools/cuberunner-utilities.png" data-title = "CubeRunner Utilities" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Fabric Mod" data-version2-color = "var(--mod-color)" data-introduction = "用于生成蛇跑酷、方块动画等效果的mcfunction文件。">
+            </div></a>
+            <a><div class = "map-card" data-image = "images/dev-tools/cuberunner-parkour-datapack.png" data-title = "块跑者跑酷数据包" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Fabric Mod" data-version2-color = "var(--datapack-color)" data-introduction = "跑酷地图数据包模板，内置计时、比赛、练习模式等功能。">
+            </div></a>
+            <a><div class = "map-card" data-image = "images/dev-tools/speedrunning-helper.jpg" data-title = "Speedrunning Helper" data-version = "Java 26.2" data-color = "var(--theme-color)" data-version2 = "Fabric Mod" data-version2-color = "var(--datapack-color)" data-introduction = "适用于短程跑酷、开箱即用的数据包，目前暂时停止维护。">
+            </div></a>
+        </div>
+
+        <script src = "js/create-map-card.js"></script>
+
+        <div class = "scroll"></div>
+    
+    </body>
+</html>
+
+    

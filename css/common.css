@@ -41,6 +41,11 @@ a {
     --discord-color-dark: rgb(88, 101, 242);
     --discord-color-hover: rgb(140, 160, 240);
     --discord-color-dark-hover: rgb(100, 120, 240);
+
+    --datapack-color: rgb(3, 84, 222);
+    --mod-color: rgb(228, 7, 7);
+
+    --bedrock-color: rgb(200, 7, 204);
 }
 
 body {
@@ -99,6 +104,7 @@ body {
     height: 3px;
     background-color: var(--navbar-text-color);
     margin: 3px 0;
+    border-radius: 3px;
 }
 
 .hamburger:hover {
@@ -153,29 +159,4 @@ body {
 
 .nav-links li a span{
     display: inline-block;
-}
-
-
-.tag-box-green {
-    background-color: rgb(52, 178, 54);
-    border-radius: 6px;
-    padding: 4px 8px;
-}
-
-.tag-box-red {
-    background-color: rgb(175, 24, 24);
-    border-radius: 6px;
-    padding: 4px 8px;
-}
-
-.tag-box-blue {
-    background-color: rgb(45, 71, 188);
-    border-radius: 6px;
-    padding: 4px 8px;
-}
-
-.tag-box-purple {
-    background-color: rgb(147, 51, 234);
-    border-radius: 6px;
-    padding: 4px 8px;
 }
