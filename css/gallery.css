@@ -62,7 +62,14 @@
 @media (max-width: 768px) {
     .gallery-item h1 {
         font-size: 14px;
-        font-weight: 400;
+        font-weight: 200;
+        color: var(--text-color);
+        margin-top: 8px;
+    }
+
+    .gallery-item-center h1 {
+        font-size: 16px;
+        font-weight: 600;
         color: var(--text-color);
         margin-top: 8px;
     }
@@ -71,6 +78,14 @@
 @media (min-width: 769px) {
     .gallery-item h1 {
         font-size: 18px;
+        font-weight: 200;
+        color: var(--text-color);
+        margin-top: 8px;
+    }
+
+    .gallery-item-center h1 {
+        font-size: 20px;
+        font-weight: 600;
         color: var(--text-color);
         margin-top: 8px;
     }

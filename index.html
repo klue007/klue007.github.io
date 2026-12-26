@@ -122,9 +122,20 @@
                 flex-direction: row;
                 gap: 24px;
                 padding: 8px;
-                flex-wrap: wrap;
-                overflow-x: auto;
-                flex-wrap: nowrap;
+            }
+
+            @media (max-width: 768px) {
+                .map-card-container {
+                    flex-direction: column;
+                    gap: 16px;
+                }
+            }
+
+            @media (min-width: 769px) {
+                .map-card-container {
+                    flex-direction: row;
+                    gap: 24px;
+                }
             }
 
             .map-card-container > a {
@@ -134,8 +145,6 @@
             .map-card {
                 background-color: var(--map-card-color);
                 border-radius: 5px;
-                height: 360px;
-                min-width: 260px;
                 transition: transform 0.3s ease, box-shadow 0.3s ease;
                 cursor: pointer;
                 box-shadow: 0 2px 2px rgba(0,0,0,0.4);
@@ -151,6 +160,7 @@
             .map-card img {
                 width: 100%;
                 height: 50%;
+                min-height: 200px;
                 object-fit: cover;
             }
 
@@ -166,6 +176,7 @@
                 flex-direction: row;
                 justify-content: left;
                 align-items:end;
+                flex-wrap: wrap;
                 gap: 4px;
             }
 
@@ -311,24 +322,39 @@
                 overflow: hidden;
                 display: flex;
                 flex-direction: row;
-                align-items: flex-start;
+                align-items: stretch;
             }
 
             @media (min-width: 768px) {
                 .speedrun {
-                    height: 240px;
+                    height: 260px;
+                }
+
+                .speedrun-image {
+                    flex: 6;
+                    height: 100%;
+                }
+
+                .speedrun-description {
+                    height: 100%;
+                    flex: 4;
                 }
             }
 
             @media (max-width: 767px) {
                 .speedrun {
-                    height: 360px;
+                    flex-direction:column-reverse;
                 }
-            }
 
-            .speedrun-image {
-                flex: 6;
-                height: 100%;
+                .speedrun-image {
+                    height: 300px;
+                    flex: none;
+                }
+
+                .speedrun-description {
+                    height: auto;
+                    flex: none;
+                }
             }
 
             .speedrun-image img {
@@ -524,8 +550,8 @@
             <ul class = "nav-links">
                 <li><a href = "index.html"><span class = "underline-hover">主页</span></a></li>
                 <li><a href = "index.html"><span class = "underline-hover">地图</span></a></li>
+                <li><a href = "index.html"><span class = "underline-hover">开发工具</span></a></li>
                 <li><a href = "index.html"><span class = "underline-hover">关于我们</span></a></li>
-                <li><a href = "index.html"><span class = "underline-hover">联系方式</span></a></li>
             </ul>
 
         </nav> 
@@ -546,31 +572,31 @@
         <div class = "gallery">
             <div class = "gallery-viewport">
                 <div class = "gallery-track">
-                    <a href = "index.html" class = "gallery-item">
+                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
                         <img src = "images/maps/death-parkour.png">
                         <h1>死亡跑酷</h1>
                     </a>
-                    <a href = "index.html" class = "gallery-item">
+                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
                         <img src = "images/maps/honeycomb-parkour-2.png">
                         <h1>蜂巢跑酷2</h1>
                     </a>
-                    <a href = "index.html" class = "gallery-item">
+                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
                         <img src = "images/maps/parkour-cubes.png">
                         <h1>立方跑酷</h1>
                     </a>
-                    <a href = "index.html" class = "gallery-item gallery-item-center">
+                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item gallery-item-center">
                         <img src = "images/maps/the-parkour-island.png">
                         <h1>海岛跑酷</h1>
                     </a>
-                    <a href = "index.html" class = "gallery-item">
+                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
                         <img src = "images/maps/100-levels-2.png">
                         <h1>百格跑酷2</h1>
                     </a>
-                    <a href = "index.html" class = "gallery-item">
+                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
                         <img src = "images/maps/100-levels.png">
                         <h1>百格跑酷</h1>
                     </a>
-                    <a href = "index.html" class = "gallery-item">
+                    <a href = "maps/honeycomb-parkour-2.html" class = "gallery-item">
                         <img src = "images/maps/honeycomb-parkour.png">
                         <h1>蜂巢跑酷</h1>
                     </a>
@@ -614,28 +640,33 @@
             <a href = "index.html"><p class = "underline-hover">浏览更多&#10095;</p></a>
         </div>
 
+        <div style = "display: flex; justify-content: center; align-items: center; margin-top: 6px; margin-bottom: 6px; padding-left: 16%; padding-right: 16%;">
+            <p style = "text-align: center; font-size: 16px; color: var(--text-color);">我们为那些有志于开发跑酷地图的人提供丰富、易于上手的开发工具。</p>
+        </div>
+
+
         <div class = "dev-tools">
             <div class = "map-card-container">
                 <a href = "index.html"><div class = "map-card">
-                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <img src = "images/dev-tools/cuberunner-utilities.png" alt = "Map 1">
                     <div class = "map-description">
                         <h3>CubeRunner Utilities</h3>
                         <div class = "map-tags">
                             <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
                             <div class = "tag-box-red"><h2 class = "tag-box-text">Fabric Mod</h2></div>
                         </div>
-                        <p>生成蛇跑酷、方块动画的数据包文件。</p>
+                        <p>用于生成蛇跑酷、方块动画等效果的mcfunction文件。</p>
                     </div>
                 </div></a>
                 <a href = "index.html"><div class = "map-card">
-                    <img src = "images/klue.jpg" alt = "Map 1">
+                    <img src = "images/dev-tools/cuberunner-parkour-datapack.png" alt = "Map 1">
                     <div class = "map-description">
                         <h3>块跑者跑酷数据包</h3>
                         <div class = "map-tags">
                             <div class = "tag-box-green"><h2 class = "tag-box-text">Java 26.2</h2></div>
                             <div class = "tag-box-blue"><h2 class = "tag-box-text">Datapack</h2></div>
                         </div>
-                        <p>通用、开箱即用的跑酷地图数据包模板，内置计时、比赛、练习模式等功能。</p>
+                        <p>跑酷地图数据包模板，内置计时、比赛、练习模式等功能。</p>
                     </div>
                 </div></a>
                 <a href = "index.html"><div class = "map-card">
